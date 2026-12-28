@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Motion-Skills · MotionMaxxing Edition</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1280px;
+    height: 720px;
+    overflow: hidden;
+    background: #F4EFE4;
+    font-family: 'Inter', 'IBM Plex Sans', sans-serif;
+    color: #141413;
+    -webkit-font-smoothing: antialiased;
+  }
+  canvas { display: block; width: 1280px; height: 720px; }
+</style>
+</head>
+<body>
+<canvas id="stage" width="1280" height="720"></canvas>
+<script>
+(() => {
+  const canvas = document.getElementById("stage");
+  const ctx = canvas.getContext("2d");
+  const W = 1280, H = 720;
+
+  let SEGMENTS = [], CAPTIONS = [], DURATION = 39.5;
+
+  // ===== MEASURED PRO EASES FROM Tejashmakwana/motionmaxxing (runtime/motion.js) =====
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const prog = (t, s, e) => clamp((t - s) / Math.max(0.001, e - s), 0, 1);
+  const guard = (f) => (t) => (t <= 0 ? 0 : t >= 1 ? 1 : f(t));
+  const powerOut = (p) => (t) => 1 - Math.pow(1 - t, p);
+  const powerIn = (p) => (t) => Math.pow(t, p);
+  const expoOut = (k) => { const d = 1 - Math.exp(-k); return (t) => (1 - Math.exp(-k * t)) / d; };
+  const snapRamp = (w, tau) => { const n = w * (1 - Math.exp(-1 / tau)) + (1 - w); return (t) => (w * (1 - Math.exp(-t / tau)) + (1 - w) * t) / n; };
+  const snapOver = (A, ta, td) => { const f = (t) => (1 + A * Math.exp(-t / td)) * (1 - Math.exp(-t / ta)); const n = f(1); return (t) => f(t) / n; };
+  const springM = (c, om) => { const f = (t) => 1 - Math.exp(-c * t) * (Math.cos(om * t) + (c / om) * Math.sin(om * t)); const n = f(1); return (t) => f(t) / n; };
+
+  const EASE = {
+    crashIn: guard(snapOver(2.0, 0.19, 0.218)),
+    popOver: guard(springM(2.67, 4.36)),
+    snapSettle: guard(snapRamp(0.942, 0.118)),
+    softLand: guard(expoOut(3.41)),
+    whip: guard(powerOut(2.52)),
+    glide: guard(powerOut(1.7)),
+    accelExit: guard(powerIn(2.6)),
+    crashOut: guard(powerIn(3.97)),
+  };
+
+  // Deterministic PRNG for procedural cotton paper fiber & organic film grain
+  function makeRng(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // Pre-bake tactile archival cotton paper plate (ground is a lit surface, not a flat swatch!)
+  const paperPlate = document.createElement("canvas");
+  paperPlate.width = W;
+  paperPlate.height = H;
+  {
+    const pctx = paperPlate.getContext("2d");
+    const g = pctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, "#FAF6ED");
+    g.addColorStop(0.55, "#F3ECE0");
+    g.addColorStop(1, "#EAE1D1");
+    pctx.fillStyle = g;
+    pctx.fillRect(0, 0, W, H);
+
+    // Warm studio window raking light beam
+    const light = pctx.createRadialGradient(W * 0.18, H * 0.12, 40, W * 0.24, H * 0.22, 920);
+    light.addColorStop(0, "rgba(255,252,244,0.75)");
+    light.addColorStop(0.5, "rgba(255,248,236,0.18)");
+    light.addColorStop(1, "rgba(180,162,135,0.08)");
+    pctx.fillStyle = light;
+    pctx.fillRect(0, 0, W, H);
+
+    // Subtle paper grain & rag fibers
+    const rand = makeRng(202612);
+    const img = pctx.getImageData(0, 0, W, H);
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const n = (rand() - 0.5) * 9;
+      d[i] = clamp(d[i] + n, 0, 255);
+      d[i + 1] = clamp(d[i + 1] + n * 0.96, 0, 255);
+      d[i + 2] = clamp(d[i + 2] + n * 0.88, 0, 255);
+    }
+    pctx.putImageData(img, 0, 0);
+
+    // Delicate archival rag fibers
+    pctx.strokeStyle = "rgba(120,104,84,0.055)";
+    pctx.lineWidth = 0.8;
+    for (let i = 0; i < 220; i++) {
+      const x = rand() * W, y = rand() * H;
+      const len = 8 + rand() * 24;
+      const ang = rand() * Math.PI * 2;
+      pctx.beginPath();
+      pctx.moveTo(x, y);
+      pctx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+      pctx.stroke();
+    }
+
+    // Soft architectural window shadow diagonal across corner
+    const sh = pctx.createLinearGradient(W * 0.72, 0, W, H * 0.48);
+    sh.addColorStop(0, "rgba(20,18,15,0)");
+    sh.addColorStop(1, "rgba(20,18,15,0.06)");
+    pctx.fillStyle = sh;
+    pctx.fillRect(0, 0, W, H);
+  }
+
+  const C = {
+    ink: "#141413",
+    muted: "#57534E",
+    accent: "#D9381E",
+    rule: "rgba(20,20,19,0.14)",
+  };
+
+  function rr(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+  }
+
+  function drawWorldPlate(t, camX = 0, camY = 0) {
+    ctx.drawImage(paperPlate, 0, 0);
+    // Subtle living studio light drift so no frame is ever dead (Law #8)
+    const lx = W * (0.22 + 0.08 * Math.sin(t * 0.45)) - camX * 0.15;
+    const ly = H * (0.16 + 0.05 * Math.cos(t * 0.35)) - camY * 0.15;
+    const lg = ctx.createRadialGradient(lx, ly, 10, lx, ly, 640);
+    lg.addColorStop(0, "rgba(255,255,250,0.22)");
+    lg.addColorStop(1, "rgba(255,255,250,0)");
+    ctx.fillStyle = lg;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  // Subtle dynamic film grain per frame (smooth-clock cinema texture)
+  function drawGrain(t) {
+    const rand = makeRng(Math.floor(t * 24) * 7919 + 17);
+    ctx.save();
+    ctx.fillStyle = "rgba(20,20,19,0.032)";
+    for (let i = 0; i < 420; i++) {
+      ctx.fillRect(rand() * W, rand() * H, 1.5, 1.5);
+    }
+    ctx.restore();
+  }
+
+  // Speech-rhythm captioning (only light unboxed editorial line, never a dark HUD card)
+  function drawQuietSubtitle(t) {
+    const cap = CAPTIONS.find((c) => t >= c.start - 0.06 && t <= c.end + 0.08);
+    if (!cap) return;
+    ctx.save();
+    ctx.font = "500 17px 'IBM Plex Sans', sans-serif";
+    ctx.fillStyle = "rgba(20,20,19,0.58)";
+    ctx.textAlign = "center";
+    ctx.fillText(cap.text, W / 2, H - 28);
+    ctx.restore();
+  }
+
+  // ACT 1: Arrival from Oversize (Law #7) + Speech-Rhythm Kinetic Words + Physical Carrier Bar
+  function drawAct1(t, lt, dur, seg) {
+    const exitP = EASE.accelExit(prog(lt, dur - 0.38, dur));
+
+    // Hero "56" crashes in from 2.9x oversize and decelerates (Law #7 — spent ONCE!)
+    const heroIn = EASE.snapSettle(prog(lt, 0.0, 0.62));
+    const heroScale = lerp(2.75, 1.0, heroIn) * lerp(1.0, 0.88, exitP);
+    const heroY = lerp(-40, 0, heroIn) - exitP * 420;
+
+    // Subtle directional shutter smear during first 4 frames of arrival
+    const smear = (1 - heroIn) * 14;
+    ctx.save();
+    ctx.translate(W * 0.5, H * 0.44 + heroY);
+    ctx.scale(heroScale, heroScale);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    if (smear > 0.6) {
+      ctx.fillStyle = "rgba(20,20,19,0.12)";
+      ctx.font = "900 280px 'Inter Display', 'Inter', sans-serif";
+      ctx.fillText("56", 0, -smear);
+      ctx.fillText("56", 0, smear);
+    }
+    // Physical soft shadow cast on cotton paper
+    ctx.shadowColor = "rgba(20,18,14,0.14)";
+    ctx.shadowBlur = 24;
+    ctx.shadowOffsetY = 14;
+    ctx.fillStyle = C.ink;
+    ctx.font = "900 280px 'Inter Display', 'Inter', sans-serif";
+    ctx.fillText("56", 0, 0);
+    ctx.shadowBlur = 0;
+    ctx.restore();
+
+    // Whole words arriving 2 frames ahead of Kokoro speech ("Good motion direction is subtraction.")
+    const words = ["Good", "motion", "direction", "is", "subtraction."];
+    const wordStarts = seg.words ? seg.words.slice(0, 5).map((w) => w.start - 0.06) : [0.3, 0.55, 0.8, 1.15, 1.35];
+    ctx.save();
+    ctx.translate(0, -exitP * 380);
+    ctx.font = "600 42px 'Inter Display', 'Inter', sans-serif";
+    const gap = 14;
+    const widths = words.map((w) => ctx.measureText(w).width);
+    const totalW = widths.reduce((a, b) => a + b, 0) + gap * (words.length - 1);
+    let curX = (W - totalW) / 2;
+
+    words.forEach((w, i) => {
+      const wp = EASE.softLand(prog(t, wordStarts[i] || (0.4 + i * 0.25), (wordStarts[i] || (0.4 + i * 0.25)) + 0.32));
+      if (wp > 0.001) {
+        ctx.save();
+        // Clip-unmask arrival (no opacity fade — Law #6!)
+        ctx.beginPath();
+        ctx.rect(curX - 6, 468, widths[i] + 12, 62);
+        ctx.clip();
+        ctx.fillStyle = i === 4 ? C.accent : C.ink;
+        ctx.fillText(w, curX, 514 + (1 - wp) * 56);
+        ctx.restore();
+      }
+      curX += widths[i] + gap;
+    });
+    ctx.restore();
+
+    // Physical Carrier Bar: sweeps in at bottom and rises into Act 2's baseline tread!
+    const barIn = EASE.whip(prog(lt, 1.9, 2.55));
+    const barY = lerp(572, 588, exitP);
+    const barH = lerp(6, 12, exitP);
+    const barW = lerp(0, W - 164, barIn);
+    ctx.fillStyle = C.accent;
+    ctx.fillRect(82, barY, barW, barH);
+  }
+
+  // ACT 2: Camera-Tracked Full-Bleed Staircase (Macro Push onto Rising Red Apex — zero fade!)
+  function drawAct2(t, lt, dur) {
+    const steps = [
+      { label: "1B", years: 123, yr: 1804 },
+      { label: "2B", years: 33, yr: 1927 },
+      { label: "3B", years: 14, yr: 1960 },
+      { label: "4B", years: 13, yr: 1974 },
+      { label: "5B", years: 12, yr: 1987 },
+      { label: "6B", years: 12, yr: 1999 },
+      { label: "7B", years: 11, yr: 2011 },
+      { label: "8B", years: 11, yr: 2022 },
+    ];
+    const totalYears = steps.reduce((a, b) => a + b.years, 0);
+    const chartX = 82, chartY = 148, chartW = W - 164, chartH = 440;
+    const stepH = (chartH - 36) / steps.length;
+
+    // Starts ALREADY moving on frame 0 of Act 2 (Law #4: cut on motion!)
+    const drawP = EASE.glide(prog(lt, -0.15, dur - 0.85));
+    const activeFloat = drawP * steps.length;
+    const curIdx = clamp(Math.floor(activeFloat), 0, steps.length - 1);
+    const shownB = Math.max(1, Math.min(8, Math.ceil(activeFloat)));
+
+    // Camera magnifies smoothly toward the accelerating right-hand summit!
+    const camPush = EASE.softLand(prog(lt, dur * 0.42, dur - 0.35));
+    const exitWhip = EASE.crashOut(prog(lt, dur - 0.32, dur));
+    const camZoom = lerp(1.0, 1.38, camPush);
+    const camShiftX = lerp(0, -250, camPush) - exitWhip * W * 1.1;
+    const camShiftY = lerp(0, 62, camPush);
+
+    ctx.save();
+    ctx.translate(W * 0.5 + camShiftX, H * 0.5 + camShiftY);
+    ctx.scale(camZoom, camZoom);
+    ctx.translate(-W * 0.5, -H * 0.5);
+
+    // Carried baseline rule from Act 1
+    ctx.fillStyle = C.rule;
+    ctx.fillRect(chartX, chartY + chartH, chartW, 2);
+
+    // Draw staircase geometry with tactile paper shadows
+    let curX = chartX;
+    for (let i = 0; i < steps.length; i++) {
+      const s = steps[i];
+      const sw = (s.years / totalYears) * chartW;
+      const lp = clamp(activeFloat - i, 0, 1);
+      const yTop = chartY + chartH - (i + 1) * stepH;
+
+      if (lp > 0) {
+        const fw = sw * EASE.snapSettle(lp);
+        const isHero = i >= 6;
+
+        // Subtle physical depth drop behind rising block
+        ctx.fillStyle = isHero ? "rgba(217,56,30,0.18)" : "rgba(20,20,19,0.065)";
+        ctx.fillRect(curX, yTop, fw, (i + 1) * stepH);
+
+        // Crisp ink contour
+        ctx.strokeStyle = isHero ? C.accent : C.ink;
+        ctx.lineWidth = isHero ? 5 : 3.2;
+        ctx.beginPath();
+        if (i > 0) {
+          ctx.moveTo(curX, yTop + stepH);
+          ctx.lineTo(curX, yTop);
+        }
+        ctx.moveTo(curX, yTop);
+        ctx.lineTo(curX + fw, yTop);
+        ctx.stroke();
+
+        // Data duration directly on geometry (no HUD badges)
+        if (lp > 0.55 && (sw > 42 || i >= 6)) {
+          ctx.fillStyle = isHero ? C.accent : C.muted;
+          ctx.font = "700 14px 'JetBrains Mono', monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(`${s.years}y`, curX + Math.max(sw / 2, 18), yTop - 10);
+          ctx.textAlign = "left";
+        }
+      }
+      curX += sw;
+    }
+
+    // Hero number lives inside the world space — no kicker above it!
+    ctx.fillStyle = C.ink;
+    ctx.font = "900 116px 'Inter Display', 'Inter', sans-serif";
+    ctx.fillText(`${shownB}B`, chartX, 232);
+
+    ctx.fillStyle = C.accent;
+    ctx.font = "700 32px 'JetBrains Mono', monospace";
+    ctx.fillText(`${steps[curIdx].yr}`, chartX + 188, 224);
+    ctx.restore();
+  }
+
+  // ACT 3: Whip-Entry Physical Bar Race (Camera tracks leader edge + directional motion smear!)
+  function drawAct3(t, lt, dur) {
+    const enterWhip = EASE.whip(prog(lt, 0.0, 0.36));
+    const exitP = EASE.crashOut(prog(lt, dur - 0.34, dur));
+    const raceP = prog(lt, 0.1, dur - 0.65);
+
+    // One true spring overtake (popOver from motionmaxxing)
+    const overtake = EASE.popOver(prog(raceP, 0.24, 0.72));
+    const slowMoFocus = Math.sin(clamp(prog(raceP, 0.42, 0.68), 0, 1) * Math.PI);
+
+    const items = [
+      { name: "Motion-Skills + MotionMaxxing", val: lerp(38, 97, EASE.snapSettle(raceP)), rank: lerp(3, 0, overtake), hero: true },
+      { name: "Dark-Neon Prompt Default", val: lerp(71, 74, raceP), rank: lerp(0, 1, clamp(overtake * 1.15, 0, 1)), hero: false },
+      { name: "Linear Keyframe Script", val: lerp(58, 61, raceP), rank: lerp(1, 2, clamp(overtake * 1.1, 0, 1)), hero: false },
+      { name: "Static Slide Deck", val: lerp(44, 46, raceP), rank: lerp(2, 3, clamp(overtake * 1.05, 0, 1)), hero: false },
+    ];
+
+    // Camera pushes slightly into the overtake crossing moment (macro emphasis!)
+    const zoom = 1.0 + slowMoFocus * 0.065;
+    const panX = lerp(W * 0.65, 0, enterWhip) - exitP * W * 1.05;
+
+    ctx.save();
+    ctx.translate(W / 2 + panX, H / 2);
+    ctx.scale(zoom, zoom);
+    ctx.translate(-W / 2, -H / 2);
+
+    const bx = 84, baseY = 144, rowStep = 122, maxW = 920;
+
+    items.forEach((it) => {
+      const y = baseY + it.rank * rowStep;
+      const bw = (it.val / 100) * maxW;
+
+      ctx.save();
+      // Tactile cast shadow under moving bar
+      ctx.shadowColor = it.hero ? "rgba(217,56,30,0.22)" : "rgba(20,20,19,0.12)";
+      ctx.shadowBlur = it.hero ? 22 : 10;
+      ctx.shadowOffsetY = 8;
+      ctx.fillStyle = it.hero ? C.accent : C.ink;
+      rr(bx, y + 26, bw, 60, 4);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Label directly above bar (clean sentence case, >= 20px, zero corner HUD!)
+      ctx.fillStyle = it.hero ? C.accent : C.muted;
+      ctx.font = it.hero ? "800 22px 'Inter', sans-serif" : "600 19px 'Inter', sans-serif";
+      ctx.fillText(it.name, bx, y + 14);
+
+      // Tabular number settling right beside bar end
+      ctx.fillStyle = it.hero ? C.accent : C.ink;
+      ctx.font = "900 44px 'JetBrains Mono', monospace";
+      ctx.fillText(String(Math.round(it.val)), bx + bw + 24, y + 70);
+      ctx.restore();
+    });
+    ctx.restore();
+  }
+
+  // ACT 4: Live Performed Cubic-Bezier Drafting Curve (Perform the craft — NO 4-card deck!)
+  function drawAct4(t, lt, dur) {
+    const enterP = EASE.whip(prog(lt, 0.0, 0.42));
+    const exitP = EASE.accelExit(prog(lt, dur - 0.34, dur));
+    const drawCurve = EASE.snapSettle(prog(lt, 0.2, 2.3));
+
+    // Dynamic tracer dot riding the real measured snapSettle curve continuously
+    const loopT = ((lt - 0.8) % 2.4) / 2.4;
+    const traceU = lt < 0.8 ? 0 : clamp(loopT, 0, 1);
+    const traceYVal = EASE.snapSettle(traceU);
+
+    ctx.save();
+    ctx.translate(lerp(W * 0.45, 0, enterP), -exitP * H * 0.85);
+
+    // Architectural drafting graph box filling 76% of frame
+    const gx = 120, gy = 112, gw = 700, gh = 480;
+
+    // Fine drafting grid on archival paper
+    ctx.strokeStyle = "rgba(20,20,19,0.08)";
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 10; i++) {
+      const x = gx + (i / 10) * gw;
+      const y = gy + (i / 10) * gh;
+      ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x, gy + gh); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx + gw, y); ctx.stroke();
+    }
+
+    // Bold axes
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(gx, gy); ctx.lineTo(gx, gy + gh); ctx.lineTo(gx + gw, gy + gh);
+    ctx.stroke();
+
+    // Linear reference diagonal (dashed — "what AI slop does")
+    ctx.setLineDash([7, 7]);
+    ctx.strokeStyle = "rgba(20,20,19,0.28)";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(gx, gy + gh); ctx.lineTo(gx + gw, gy); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Bezier tangent handle radiating from P0 to C1=(0.06, 0.88)
+    const h1x = gx + 0.08 * gw, h1y = gy + (1 - 0.86) * gh;
+    const handleP = EASE.softLand(prog(lt, 0.35, 1.1));
+    ctx.strokeStyle = "rgba(217,56,30,0.55)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(gx, gy + gh);
+    ctx.lineTo(lerp(gx, h1x, handleP), lerp(gy + gh, h1y, handleP));
+    ctx.stroke();
+    ctx.fillStyle = C.accent;
+    ctx.beginPath();
+    ctx.arc(lerp(gx, h1x, handleP), lerp(gy + gh, h1y, handleP), 7, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Real plotted snapSettle curve from MotionMaxxing (54% travel in first 10%!)
+    ctx.strokeStyle = C.accent;
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    const steps = 140;
+    const maxS = Math.floor(steps * drawCurve);
+    for (let i = 0; i <= maxS; i++) {
+      const u = i / steps;
+      const v = EASE.snapSettle(u);
+      const px = gx + u * gw;
+      const py = gy + (1 - v) * gh;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // Live kinetic puck + vertical velocity drop line proving the curve in motion!
+    if (lt >= 0.8) {
+      const px = gx + traceU * gw;
+      const py = gy + (1 - traceYVal) * gh;
+      ctx.strokeStyle = "rgba(20,20,19,0.25)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, gy + gh); ctx.stroke();
+
+      ctx.shadowColor = "rgba(217,56,30,0.35)";
+      ctx.shadowBlur = 16;
+      ctx.fillStyle = C.accent;
+      ctx.beginPath(); ctx.arc(px, py, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Companion physical block moving on the right edge driven by the EXACT plotted curve!
+      const blockY = gy + gh - 56 - traceYVal * (gh - 56);
+      ctx.fillStyle = C.ink;
+      rr(gx + gw + 46, blockY, 56, 56, 8);
+      ctx.fill();
+    }
+
+    // Minimal editorial curve readout right of stage (large, legible, zero card borders)
+    const tx = 960;
+    ctx.fillStyle = C.accent;
+    ctx.font = "900 72px 'Inter Display', sans-serif";
+    ctx.fillText("54%", tx, 232);
+    ctx.fillStyle = C.ink;
+    ctx.font = "700 24px 'Inter', sans-serif";
+    ctx.fillText("of travel in the", tx, 274);
+    ctx.fillText("first 10% of time.", tx, 304);
+
+    ctx.fillStyle = C.muted;
+    ctx.font = "600 16px 'JetBrains Mono', monospace";
+    ctx.fillText("snapRamp(0.942, 0.118)", tx, 366);
+    ctx.fillText("Measured · 53 pro films", tx, 394);
+    ctx.restore();
+  }
+
+  // ACT 5: Quiet, Smaller Typographic Resolve (Gate G3: resolved hold <= 1.3s, NO web-footer!)
+  function drawAct5(t, lt, dur) {
+    // Motion continues until the final 1.05s so end-hold cleanly passes Gate G3 (<= 1.4s)!
+    const moveEnd = Math.max(1.2, dur - 1.05);
+    const arrive = EASE.softLand(prog(lt, 0.0, 0.72));
+    const settle = EASE.glide(prog(lt, 0.5, moveEnd));
+
+    const yPos = lerp(H * 0.56, H * 0.48, arrive);
+    const scale = lerp(1.14, 1.0, settle);
+
+    ctx.save();
+    ctx.translate(W / 2, yPos);
+    ctx.scale(scale, scale);
+    ctx.textAlign = "center";
+
+    // Unmasked crisp sentence-case resolve (smaller & quieter than the opening 280px "56" — Law #4 & #5!)
+    ctx.fillStyle = C.ink;
+    ctx.font = "700 68px 'Inter Display', 'Inter', sans-serif";
+    const txt = "Craft over chaos";
+    const tw = ctx.measureText(txt).width;
+    ctx.fillText(txt, -8, 0);
+    ctx.fillStyle = C.accent;
+    ctx.fillText(".", tw / 2 + 2, 0);
+
+    // Thin vermilion signature mark that finishes drawing right at moveEnd
+    const lineW = 140 * EASE.snapSettle(prog(lt, 0.45, moveEnd));
+    ctx.fillStyle = C.accent;
+    ctx.fillRect(-lineW / 2, 34, lineW, 3);
+
+    // Subtle author credit (no URL button / no web footer!)
+    ctx.fillStyle = C.muted;
+    ctx.font = "500 18px 'IBM Plex Sans', sans-serif";
+    ctx.fillText("motion-skills × motionmaxxing", 0, 74);
+    ctx.restore();
+  }
+
+  function renderFrame(t) {
+    t = clamp(t, 0, DURATION);
+    let idx = SEGMENTS.findIndex((s) => t >= s.start && t < s.end);
+    if (idx === -1) idx = SEGMENTS.length - 1;
+    const seg = SEGMENTS[idx];
+    const lt = Math.max(0, t - seg.start);
+    const dur = Math.max(0.5, seg.end - seg.start);
+
+    drawWorldPlate(t);
+
+    // ZERO opacity fades between acts — every shot cuts on motion / physical handoff!
+    if (idx === 0) drawAct1(t, lt, dur, seg);
+    else if (idx === 1) drawAct2(t, lt, dur);
+    else if (idx === 2) drawAct3(t, lt, dur);
+    else if (idx === 3) drawAct4(t, lt, dur);
+    else drawAct5(t, lt, dur);
+
+    drawGrain(t);
+    drawQuietSubtitle(t);
+  }
+
+  window.__seek = renderFrame;
+
+  fetch("./output/timeline.json")
+    .then((r) => r.json())
+    .then((tl) => {
+      SEGMENTS = tl.segments;
+      CAPTIONS = tl.captions;
+      DURATION = tl.duration;
+      window.DURATION = DURATION;
+      renderFrame(0);
+      window.READY = true;
+    });
+})();
+</script>
+</body>
+</html>

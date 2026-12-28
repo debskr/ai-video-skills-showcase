@@ -6,6 +6,8 @@
 - **Audio Master:** `-14 LUFS` stereo mix with sidechain-ducked precision underscore & Foley
 - **Video Output (Baseline):** [`output/motion_skills_showcase.mp4`](./output/motion_skills_showcase.mp4)
 - **Hero Screenshot (Baseline):** [`output/screenshot.png`](./output/screenshot.png)
+- **Video Output (MotionMaxxing Edition):** [`output/motion_skills_motionmaxxing.mp4`](./output/motion_skills_motionmaxxing.mp4) ([`motionmaxxing.html`](./motionmaxxing.html) · [`NOTE.md`](./NOTE.md))
+- **Hero Screenshot (MotionMaxxing Edition):** [`output/screenshot_motionmaxxing.png`](./output/screenshot_motionmaxxing.png)
 
 ## Why This Justifies Motion-Skills' Potential
 
