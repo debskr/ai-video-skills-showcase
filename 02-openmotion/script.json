@@ -1,0 +1,40 @@
+{
+  "title": "OpenMotion — Brandkit-Driven Kinetic Motion Studio",
+  "skill": "nexu-io/openmotion",
+  "voice": "af_bella",
+  "speed": 1.12,
+  "lead_in": 0.4,
+  "tail_out": 1.1,
+  "segments": [
+    {
+      "id": "impact",
+      "title": "Electric Impact Type",
+      "text": "Stop rebuilding motion templates from scratch. OpenMotion turns any reference video into editable, brand-ready motion graphics powered by over three hundred Motion guides.",
+      "pause_after": 0.3
+    },
+    {
+      "id": "growth",
+      "title": "Data-Driven Growth Bars",
+      "text": "Apply recipes like Electric Impact Type: heavy condensed figures punch in on the beat, steel-blue growth bars sweep cleanly across the frame, and one signal-red accent commands the punchline.",
+      "pause_after": 0.3
+    },
+    {
+      "id": "brandkit",
+      "title": "Instant Brandkit Swaps",
+      "text": "Swap a single Brandkit token file and your entire composition adapts—colors, typography, and motion feel transform instantly without touching a single keyframe.",
+      "pause_after": 0.3
+    },
+    {
+      "id": "formats",
+      "title": "Multi-Platform Export",
+      "text": "Export frame-accurate MP4s for YouTube widescreen, Shorts, Reels, and TikTok from one open-source HTML and CSS studio across twenty-two AI agents.",
+      "pause_after": 0.25
+    },
+    {
+      "id": "punchline",
+      "title": "The Punchline",
+      "text": "OpenMotion: one reference, infinite brand-locked videos.",
+      "pause_after": 0.2
+    }
+  ]
+}

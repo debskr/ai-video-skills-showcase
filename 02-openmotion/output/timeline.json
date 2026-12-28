@@ -1,0 +1,656 @@
+{
+  "title": "OpenMotion \u2014 Brandkit-Driven Kinetic Motion Studio",
+  "skill": "nexu-io/openmotion",
+  "voice": "af_bella",
+  "duration": 50.881,
+  "sample_rate": 24000,
+  "segments": [
+    {
+      "id": "impact",
+      "act": 1,
+      "title": "Electric Impact Type",
+      "text": "Stop rebuilding motion templates from scratch. OpenMotion turns any reference video into editable, brand-ready motion graphics powered by over three hundred Motion guides.",
+      "voice": "af_bella",
+      "speech_start": 0.4,
+      "speech_end": 10.966,
+      "start": 0.0,
+      "end": 11.266,
+      "duration": 11.266,
+      "words": [
+        {
+          "word": "Stop",
+          "start": 0.4,
+          "end": 0.674
+        },
+        {
+          "word": "rebuilding",
+          "start": 0.674,
+          "end": 1.361
+        },
+        {
+          "word": "motion",
+          "start": 1.361,
+          "end": 1.772
+        },
+        {
+          "word": "templates",
+          "start": 1.772,
+          "end": 2.39
+        },
+        {
+          "word": "from",
+          "start": 2.39,
+          "end": 2.664
+        },
+        {
+          "word": "scratch.",
+          "start": 2.664,
+          "end": 3.35
+        },
+        {
+          "word": "OpenMotion",
+          "start": 3.35,
+          "end": 4.036
+        },
+        {
+          "word": "turns",
+          "start": 4.036,
+          "end": 4.379
+        },
+        {
+          "word": "any",
+          "start": 4.379,
+          "end": 4.585
+        },
+        {
+          "word": "reference",
+          "start": 4.585,
+          "end": 5.203
+        },
+        {
+          "word": "video",
+          "start": 5.203,
+          "end": 5.546
+        },
+        {
+          "word": "into",
+          "start": 5.546,
+          "end": 5.82
+        },
+        {
+          "word": "editable,",
+          "start": 5.82,
+          "end": 6.575
+        },
+        {
+          "word": "brand-ready",
+          "start": 6.575,
+          "end": 7.261
+        },
+        {
+          "word": "motion",
+          "start": 7.261,
+          "end": 7.673
+        },
+        {
+          "word": "graphics",
+          "start": 7.673,
+          "end": 8.221
+        },
+        {
+          "word": "powered",
+          "start": 8.221,
+          "end": 8.702
+        },
+        {
+          "word": "by",
+          "start": 8.702,
+          "end": 8.839
+        },
+        {
+          "word": "over",
+          "start": 8.839,
+          "end": 9.113
+        },
+        {
+          "word": "three",
+          "start": 9.113,
+          "end": 9.456
+        },
+        {
+          "word": "hundred",
+          "start": 9.456,
+          "end": 9.937
+        },
+        {
+          "word": "Motion",
+          "start": 9.937,
+          "end": 10.348
+        },
+        {
+          "word": "guides.",
+          "start": 10.348,
+          "end": 10.966
+        }
+      ]
+    },
+    {
+      "id": "growth",
+      "act": 2,
+      "title": "Data-Driven Growth Bars",
+      "text": "Apply recipes like Electric Impact Type: heavy condensed figures punch in on the beat, steel-blue growth bars sweep cleanly across the frame, and one signal-red accent commands the punchline.",
+      "voice": "af_bella",
+      "speech_start": 11.266,
+      "speech_end": 23.131,
+      "start": 11.266,
+      "end": 23.431,
+      "duration": 12.165,
+      "words": [
+        {
+          "word": "Apply",
+          "start": 11.266,
+          "end": 11.617
+        },
+        {
+          "word": "recipes",
+          "start": 11.617,
+          "end": 12.108
+        },
+        {
+          "word": "like",
+          "start": 12.108,
+          "end": 12.389
+        },
+        {
+          "word": "Electric",
+          "start": 12.389,
+          "end": 12.951
+        },
+        {
+          "word": "Impact",
+          "start": 12.951,
+          "end": 13.372
+        },
+        {
+          "word": "Type:",
+          "start": 13.372,
+          "end": 13.864
+        },
+        {
+          "word": "heavy",
+          "start": 13.864,
+          "end": 14.215
+        },
+        {
+          "word": "condensed",
+          "start": 14.215,
+          "end": 14.846
+        },
+        {
+          "word": "figures",
+          "start": 14.846,
+          "end": 15.338
+        },
+        {
+          "word": "punch",
+          "start": 15.338,
+          "end": 15.689
+        },
+        {
+          "word": "in",
+          "start": 15.689,
+          "end": 15.829
+        },
+        {
+          "word": "on",
+          "start": 15.829,
+          "end": 15.97
+        },
+        {
+          "word": "the",
+          "start": 15.97,
+          "end": 16.18
+        },
+        {
+          "word": "beat,",
+          "start": 16.18,
+          "end": 16.672
+        },
+        {
+          "word": "steel-blue",
+          "start": 16.672,
+          "end": 17.304
+        },
+        {
+          "word": "growth",
+          "start": 17.304,
+          "end": 17.725
+        },
+        {
+          "word": "bars",
+          "start": 17.725,
+          "end": 18.006
+        },
+        {
+          "word": "sweep",
+          "start": 18.006,
+          "end": 18.357
+        },
+        {
+          "word": "cleanly",
+          "start": 18.357,
+          "end": 18.848
+        },
+        {
+          "word": "across",
+          "start": 18.848,
+          "end": 19.27
+        },
+        {
+          "word": "the",
+          "start": 19.27,
+          "end": 19.48
+        },
+        {
+          "word": "frame,",
+          "start": 19.48,
+          "end": 20.042
+        },
+        {
+          "word": "and",
+          "start": 20.042,
+          "end": 20.253
+        },
+        {
+          "word": "one",
+          "start": 20.253,
+          "end": 20.463
+        },
+        {
+          "word": "signal-red",
+          "start": 20.463,
+          "end": 21.095
+        },
+        {
+          "word": "accent",
+          "start": 21.095,
+          "end": 21.516
+        },
+        {
+          "word": "commands",
+          "start": 21.516,
+          "end": 22.078
+        },
+        {
+          "word": "the",
+          "start": 22.078,
+          "end": 22.289
+        },
+        {
+          "word": "punchline.",
+          "start": 22.289,
+          "end": 23.131
+        }
+      ]
+    },
+    {
+      "id": "brandkit",
+      "act": 3,
+      "title": "Instant Brandkit Swaps",
+      "text": "Swap a single Brandkit token file and your entire composition adapts\u2014colors, typography, and motion feel transform instantly without touching a single keyframe.",
+      "voice": "af_bella",
+      "speech_start": 23.431,
+      "speech_end": 33.933,
+      "start": 23.431,
+      "end": 34.233,
+      "duration": 10.802,
+      "words": [
+        {
+          "word": "Swap",
+          "start": 23.431,
+          "end": 23.719
+        },
+        {
+          "word": "a",
+          "start": 23.719,
+          "end": 23.863
+        },
+        {
+          "word": "single",
+          "start": 23.863,
+          "end": 24.294
+        },
+        {
+          "word": "Brandkit",
+          "start": 24.294,
+          "end": 24.87
+        },
+        {
+          "word": "token",
+          "start": 24.87,
+          "end": 25.229
+        },
+        {
+          "word": "file",
+          "start": 25.229,
+          "end": 25.517
+        },
+        {
+          "word": "and",
+          "start": 25.517,
+          "end": 25.733
+        },
+        {
+          "word": "your",
+          "start": 25.733,
+          "end": 26.021
+        },
+        {
+          "word": "entire",
+          "start": 26.021,
+          "end": 26.452
+        },
+        {
+          "word": "composition",
+          "start": 26.452,
+          "end": 27.243
+        },
+        {
+          "word": "adapts\u2014colors,",
+          "start": 27.243,
+          "end": 28.322
+        },
+        {
+          "word": "typography,",
+          "start": 28.322,
+          "end": 29.258
+        },
+        {
+          "word": "and",
+          "start": 29.258,
+          "end": 29.473
+        },
+        {
+          "word": "motion",
+          "start": 29.473,
+          "end": 29.905
+        },
+        {
+          "word": "feel",
+          "start": 29.905,
+          "end": 30.193
+        },
+        {
+          "word": "transform",
+          "start": 30.193,
+          "end": 30.84
+        },
+        {
+          "word": "instantly",
+          "start": 30.84,
+          "end": 31.487
+        },
+        {
+          "word": "without",
+          "start": 31.487,
+          "end": 31.991
+        },
+        {
+          "word": "touching",
+          "start": 31.991,
+          "end": 32.566
+        },
+        {
+          "word": "a",
+          "start": 32.566,
+          "end": 32.71
+        },
+        {
+          "word": "single",
+          "start": 32.71,
+          "end": 33.142
+        },
+        {
+          "word": "keyframe.",
+          "start": 33.142,
+          "end": 33.933
+        }
+      ]
+    },
+    {
+      "id": "formats",
+      "act": 4,
+      "title": "Multi-Platform Export",
+      "text": "Export frame-accurate MP4s for YouTube widescreen, Shorts, Reels, and TikTok from one open-source HTML and CSS studio across twenty-two AI agents.",
+      "voice": "af_bella",
+      "speech_start": 34.233,
+      "speech_end": 45.71,
+      "start": 34.233,
+      "end": 45.96,
+      "duration": 11.728,
+      "words": [
+        {
+          "word": "Export",
+          "start": 34.233,
+          "end": 34.759
+        },
+        {
+          "word": "frame-accurate",
+          "start": 34.759,
+          "end": 35.898
+        },
+        {
+          "word": "MP4s",
+          "start": 35.898,
+          "end": 36.248
+        },
+        {
+          "word": "for",
+          "start": 36.248,
+          "end": 36.511
+        },
+        {
+          "word": "YouTube",
+          "start": 36.511,
+          "end": 37.124
+        },
+        {
+          "word": "widescreen,",
+          "start": 37.124,
+          "end": 38.263
+        },
+        {
+          "word": "Shorts,",
+          "start": 38.263,
+          "end": 39.052
+        },
+        {
+          "word": "Reels,",
+          "start": 39.052,
+          "end": 39.753
+        },
+        {
+          "word": "and",
+          "start": 39.753,
+          "end": 40.015
+        },
+        {
+          "word": "TikTok",
+          "start": 40.015,
+          "end": 40.541
+        },
+        {
+          "word": "from",
+          "start": 40.541,
+          "end": 40.892
+        },
+        {
+          "word": "one",
+          "start": 40.892,
+          "end": 41.154
+        },
+        {
+          "word": "open-source",
+          "start": 41.154,
+          "end": 42.031
+        },
+        {
+          "word": "HTML",
+          "start": 42.031,
+          "end": 42.381
+        },
+        {
+          "word": "and",
+          "start": 42.381,
+          "end": 42.644
+        },
+        {
+          "word": "CSS",
+          "start": 42.644,
+          "end": 42.907
+        },
+        {
+          "word": "studio",
+          "start": 42.907,
+          "end": 43.432
+        },
+        {
+          "word": "across",
+          "start": 43.432,
+          "end": 43.958
+        },
+        {
+          "word": "twenty-two",
+          "start": 43.958,
+          "end": 44.747
+        },
+        {
+          "word": "AI",
+          "start": 44.747,
+          "end": 44.922
+        },
+        {
+          "word": "agents.",
+          "start": 44.922,
+          "end": 45.71
+        }
+      ]
+    },
+    {
+      "id": "punchline",
+      "act": 5,
+      "title": "The Punchline",
+      "text": "OpenMotion: one reference, infinite brand-locked videos.",
+      "voice": "af_bella",
+      "speech_start": 45.96,
+      "speech_end": 49.581,
+      "start": 45.96,
+      "end": 50.881,
+      "duration": 4.921,
+      "words": [
+        {
+          "word": "OpenMotion:",
+          "start": 45.96,
+          "end": 46.801
+        },
+        {
+          "word": "one",
+          "start": 46.801,
+          "end": 46.995
+        },
+        {
+          "word": "reference,",
+          "start": 46.995,
+          "end": 47.771
+        },
+        {
+          "word": "infinite",
+          "start": 47.771,
+          "end": 48.288
+        },
+        {
+          "word": "brand-locked",
+          "start": 48.288,
+          "end": 48.999
+        },
+        {
+          "word": "videos.",
+          "start": 48.999,
+          "end": 49.581
+        }
+      ]
+    }
+  ],
+  "captions": [
+    {
+      "start": 0.4,
+      "end": 4.379,
+      "text": "Stop rebuilding motion templates from scratch. OpenMotion turns"
+    },
+    {
+      "start": 4.379,
+      "end": 8.221,
+      "text": "any reference video into editable, brand-ready motion graphics"
+    },
+    {
+      "start": 8.221,
+      "end": 10.966,
+      "text": "powered by over three hundred Motion guides."
+    },
+    {
+      "start": 11.266,
+      "end": 14.846,
+      "text": "Apply recipes like Electric Impact Type: heavy condensed"
+    },
+    {
+      "start": 14.846,
+      "end": 17.725,
+      "text": "figures punch in on the beat, steel-blue growth"
+    },
+    {
+      "start": 17.725,
+      "end": 20.463,
+      "text": "bars sweep cleanly across the frame, and one"
+    },
+    {
+      "start": 20.463,
+      "end": 23.131,
+      "text": "signal-red accent commands the punchline."
+    },
+    {
+      "start": 23.431,
+      "end": 26.021,
+      "text": "Swap a single Brandkit token file and your"
+    },
+    {
+      "start": 26.021,
+      "end": 30.84,
+      "text": "entire composition adapts\u2014colors, typography, and motion feel transform"
+    },
+    {
+      "start": 30.84,
+      "end": 33.933,
+      "text": "instantly without touching a single keyframe."
+    },
+    {
+      "start": 34.233,
+      "end": 39.753,
+      "text": "Export frame-accurate MP4s for YouTube widescreen, Shorts, Reels,"
+    },
+    {
+      "start": 39.753,
+      "end": 42.907,
+      "text": "and TikTok from one open-source HTML and CSS"
+    },
+    {
+      "start": 42.907,
+      "end": 45.71,
+      "text": "studio across twenty-two AI agents."
+    },
+    {
+      "start": 45.96,
+      "end": 49.581,
+      "text": "OpenMotion: one reference, infinite brand-locked videos."
+    }
+  ]
+}

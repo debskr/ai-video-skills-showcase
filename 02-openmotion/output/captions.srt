@@ -1,0 +1,55 @@
+1
+00:00:00,400 --> 00:00:04,379
+Stop rebuilding motion templates from scratch. OpenMotion turns
+
+2
+00:00:04,379 --> 00:00:08,221
+any reference video into editable, brand-ready motion graphics
+
+3
+00:00:08,221 --> 00:00:10,966
+powered by over three hundred Motion guides.
+
+4
+00:00:11,266 --> 00:00:14,846
+Apply recipes like Electric Impact Type: heavy condensed
+
+5
+00:00:14,846 --> 00:00:17,725
+figures punch in on the beat, steel-blue growth
+
+6
+00:00:17,725 --> 00:00:20,463
+bars sweep cleanly across the frame, and one
+
+7
+00:00:20,463 --> 00:00:23,131
+signal-red accent commands the punchline.
+
+8
+00:00:23,431 --> 00:00:26,021
+Swap a single Brandkit token file and your
+
+9
+00:00:26,021 --> 00:00:30,840
+entire composition adapts—colors, typography, and motion feel transform
+
+10
+00:00:30,840 --> 00:00:33,933
+instantly without touching a single keyframe.
+
+11
+00:00:34,233 --> 00:00:39,753
+Export frame-accurate MP4s for YouTube widescreen, Shorts, Reels,
+
+12
+00:00:39,753 --> 00:00:42,907
+and TikTok from one open-source HTML and CSS
+
+13
+00:00:42,907 --> 00:00:45,710
+studio across twenty-two AI agents.
+
+14
+00:00:45,960 --> 00:00:49,581
+OpenMotion: one reference, infinite brand-locked videos.

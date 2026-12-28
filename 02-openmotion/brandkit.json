@@ -1,0 +1,41 @@
+{
+  "name": "OpenMotion Electric Impact + Multi-Brand Kit",
+  "source_skill": "nexu-io/openmotion",
+  "recipes": [
+    "library/skills/openmotion-electric-impact-type",
+    "library/skills/openmotion-smooth-wipes",
+    "library/skills/openmotion-brandkit"
+  ],
+  "kits": [
+    {
+      "id": "electric-impact",
+      "label": "Electric Impact",
+      "bg_start": "#0F1C2E",
+      "bg_end": "#1E3350",
+      "accent": "#E8262F",
+      "secondary": "#3D6FD8",
+      "text": "#F4F7FB",
+      "muted": "#C9D3E0"
+    },
+    {
+      "id": "editorial-clay",
+      "label": "Editorial Clay",
+      "bg_start": "#1A1715",
+      "bg_end": "#2C2520",
+      "accent": "#D97757",
+      "secondary": "#8C7A6B",
+      "text": "#FAF7F2",
+      "muted": "#D6CEC5"
+    },
+    {
+      "id": "fintech-indigo",
+      "label": "Fintech Indigo",
+      "bg_start": "#0A1026",
+      "bg_end": "#192652",
+      "accent": "#00D4AA",
+      "secondary": "#635BFF",
+      "text": "#F8FAFF",
+      "muted": "#B8C4E8"
+    }
+  ]
+}
