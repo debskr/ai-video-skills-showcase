@@ -1,0 +1,40 @@
+{
+  "title": "Motion-Skills — Craft Over Chaos",
+  "skill": "iart-ai/motion-skills",
+  "voice": "bf_emma",
+  "speed": 1.14,
+  "lead_in": 0.35,
+  "tail_out": 1.0,
+  "segments": [
+    {
+      "id": "direction",
+      "title": "Motion Art Direction",
+      "text": "Good motion direction is subtraction. Motion Skills gives your coding agent fifty-six studio craft skills, starting with one locked easing language and zero dashboard clutter.",
+      "pause_after": 0.3
+    },
+    {
+      "id": "staircase",
+      "title": "The Chart Is The Film",
+      "text": "In data video, the chart is the film. Every frame computes values directly—warm paper, black ink, and geometry that makes acceleration instantly visible.",
+      "pause_after": 0.3
+    },
+    {
+      "id": "race",
+      "title": "Spring-Physics Overtake",
+      "text": "Spring physics give rank overtakes physical weight, while tabular numbers settle cleanly with zero jitter and disciplined editorial restraint.",
+      "pause_after": 0.3
+    },
+    {
+      "id": "infographic",
+      "title": "Animated Infographics",
+      "text": "From kinetic typography to staggered icon pops and path-drawing connectors, nineteen installable packs turn coding agents into senior motion designers.",
+      "pause_after": 0.25
+    },
+    {
+      "id": "closing",
+      "title": "Craft Over Chaos",
+      "text": "Motion Skills by iart. Craft over chaos.",
+      "pause_after": 0.2
+    }
+  ]
+}

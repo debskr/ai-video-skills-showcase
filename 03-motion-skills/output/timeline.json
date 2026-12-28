@@ -1,0 +1,621 @@
+{
+  "title": "Motion-Skills \u2014 Craft Over Chaos",
+  "skill": "iart-ai/motion-skills",
+  "voice": "bf_emma",
+  "duration": 39.526,
+  "sample_rate": 24000,
+  "segments": [
+    {
+      "id": "direction",
+      "act": 1,
+      "title": "Motion Art Direction",
+      "text": "Good motion direction is subtraction. Motion Skills gives your coding agent fifty-six studio craft skills, starting with one locked easing language and zero dashboard clutter.",
+      "voice": "bf_emma",
+      "speech_start": 0.35,
+      "speech_end": 9.859,
+      "start": 0.0,
+      "end": 10.159,
+      "duration": 10.159,
+      "words": [
+        {
+          "word": "Good",
+          "start": 0.35,
+          "end": 0.594
+        },
+        {
+          "word": "motion",
+          "start": 0.594,
+          "end": 0.96
+        },
+        {
+          "word": "direction",
+          "start": 0.96,
+          "end": 1.508
+        },
+        {
+          "word": "is",
+          "start": 1.508,
+          "end": 1.63
+        },
+        {
+          "word": "subtraction.",
+          "start": 1.63,
+          "end": 2.484
+        },
+        {
+          "word": "Motion",
+          "start": 2.484,
+          "end": 2.849
+        },
+        {
+          "word": "Skills",
+          "start": 2.849,
+          "end": 3.215
+        },
+        {
+          "word": "gives",
+          "start": 3.215,
+          "end": 3.52
+        },
+        {
+          "word": "your",
+          "start": 3.52,
+          "end": 3.764
+        },
+        {
+          "word": "coding",
+          "start": 3.764,
+          "end": 4.129
+        },
+        {
+          "word": "agent",
+          "start": 4.129,
+          "end": 4.434
+        },
+        {
+          "word": "fifty-six",
+          "start": 4.434,
+          "end": 4.922
+        },
+        {
+          "word": "studio",
+          "start": 4.922,
+          "end": 5.288
+        },
+        {
+          "word": "craft",
+          "start": 5.288,
+          "end": 5.592
+        },
+        {
+          "word": "skills,",
+          "start": 5.592,
+          "end": 6.141
+        },
+        {
+          "word": "starting",
+          "start": 6.141,
+          "end": 6.629
+        },
+        {
+          "word": "with",
+          "start": 6.629,
+          "end": 6.873
+        },
+        {
+          "word": "one",
+          "start": 6.873,
+          "end": 7.055
+        },
+        {
+          "word": "locked",
+          "start": 7.055,
+          "end": 7.421
+        },
+        {
+          "word": "easing",
+          "start": 7.421,
+          "end": 7.787
+        },
+        {
+          "word": "language",
+          "start": 7.787,
+          "end": 8.275
+        },
+        {
+          "word": "and",
+          "start": 8.275,
+          "end": 8.457
+        },
+        {
+          "word": "zero",
+          "start": 8.457,
+          "end": 8.701
+        },
+        {
+          "word": "dashboard",
+          "start": 8.701,
+          "end": 9.25
+        },
+        {
+          "word": "clutter.",
+          "start": 9.25,
+          "end": 9.859
+        }
+      ]
+    },
+    {
+      "id": "staircase",
+      "act": 2,
+      "title": "The Chart Is The Film",
+      "text": "In data video, the chart is the film. Every frame computes values directly\u2014warm paper, black ink, and geometry that makes acceleration instantly visible.",
+      "voice": "bf_emma",
+      "speech_start": 10.159,
+      "speech_end": 18.781,
+      "start": 10.159,
+      "end": 19.081,
+      "duration": 8.921,
+      "words": [
+        {
+          "word": "In",
+          "start": 10.159,
+          "end": 10.283
+        },
+        {
+          "word": "data",
+          "start": 10.283,
+          "end": 10.529
+        },
+        {
+          "word": "video,",
+          "start": 10.529,
+          "end": 11.022
+        },
+        {
+          "word": "the",
+          "start": 11.022,
+          "end": 11.206
+        },
+        {
+          "word": "chart",
+          "start": 11.206,
+          "end": 11.514
+        },
+        {
+          "word": "is",
+          "start": 11.514,
+          "end": 11.637
+        },
+        {
+          "word": "the",
+          "start": 11.637,
+          "end": 11.822
+        },
+        {
+          "word": "film.",
+          "start": 11.822,
+          "end": 12.253
+        },
+        {
+          "word": "Every",
+          "start": 12.253,
+          "end": 12.561
+        },
+        {
+          "word": "frame",
+          "start": 12.561,
+          "end": 12.869
+        },
+        {
+          "word": "computes",
+          "start": 12.869,
+          "end": 13.362
+        },
+        {
+          "word": "values",
+          "start": 13.362,
+          "end": 13.731
+        },
+        {
+          "word": "directly\u2014warm",
+          "start": 13.731,
+          "end": 14.47
+        },
+        {
+          "word": "paper,",
+          "start": 14.47,
+          "end": 14.963
+        },
+        {
+          "word": "black",
+          "start": 14.963,
+          "end": 15.271
+        },
+        {
+          "word": "ink,",
+          "start": 15.271,
+          "end": 15.64
+        },
+        {
+          "word": "and",
+          "start": 15.64,
+          "end": 15.825
+        },
+        {
+          "word": "geometry",
+          "start": 15.825,
+          "end": 16.317
+        },
+        {
+          "word": "that",
+          "start": 16.317,
+          "end": 16.564
+        },
+        {
+          "word": "makes",
+          "start": 16.564,
+          "end": 16.872
+        },
+        {
+          "word": "acceleration",
+          "start": 16.872,
+          "end": 17.611
+        },
+        {
+          "word": "instantly",
+          "start": 17.611,
+          "end": 18.165
+        },
+        {
+          "word": "visible.",
+          "start": 18.165,
+          "end": 18.781
+        }
+      ]
+    },
+    {
+      "id": "race",
+      "act": 3,
+      "title": "Spring-Physics Overtake",
+      "text": "Spring physics give rank overtakes physical weight, while tabular numbers settle cleanly with zero jitter and disciplined editorial restraint.",
+      "voice": "bf_emma",
+      "speech_start": 19.081,
+      "speech_end": 26.627,
+      "start": 19.081,
+      "end": 26.927,
+      "duration": 7.846,
+      "words": [
+        {
+          "word": "Spring",
+          "start": 19.081,
+          "end": 19.434
+        },
+        {
+          "word": "physics",
+          "start": 19.434,
+          "end": 19.847
+        },
+        {
+          "word": "give",
+          "start": 19.847,
+          "end": 20.083
+        },
+        {
+          "word": "rank",
+          "start": 20.083,
+          "end": 20.319
+        },
+        {
+          "word": "overtakes",
+          "start": 20.319,
+          "end": 20.849
+        },
+        {
+          "word": "physical",
+          "start": 20.849,
+          "end": 21.321
+        },
+        {
+          "word": "weight,",
+          "start": 21.321,
+          "end": 21.852
+        },
+        {
+          "word": "while",
+          "start": 21.852,
+          "end": 22.146
+        },
+        {
+          "word": "tabular",
+          "start": 22.146,
+          "end": 22.559
+        },
+        {
+          "word": "numbers",
+          "start": 22.559,
+          "end": 22.972
+        },
+        {
+          "word": "settle",
+          "start": 22.972,
+          "end": 23.325
+        },
+        {
+          "word": "cleanly",
+          "start": 23.325,
+          "end": 23.738
+        },
+        {
+          "word": "with",
+          "start": 23.738,
+          "end": 23.974
+        },
+        {
+          "word": "zero",
+          "start": 23.974,
+          "end": 24.21
+        },
+        {
+          "word": "jitter",
+          "start": 24.21,
+          "end": 24.564
+        },
+        {
+          "word": "and",
+          "start": 24.564,
+          "end": 24.74
+        },
+        {
+          "word": "disciplined",
+          "start": 24.74,
+          "end": 25.389
+        },
+        {
+          "word": "editorial",
+          "start": 25.389,
+          "end": 25.92
+        },
+        {
+          "word": "restraint.",
+          "start": 25.92,
+          "end": 26.627
+        }
+      ]
+    },
+    {
+      "id": "infographic",
+      "act": 4,
+      "title": "Animated Infographics",
+      "text": "From kinetic typography to staggered icon pops and path-drawing connectors, nineteen installable packs turn coding agents into senior motion designers.",
+      "voice": "bf_emma",
+      "speech_start": 26.927,
+      "speech_end": 35.465,
+      "start": 26.927,
+      "end": 35.715,
+      "duration": 8.788,
+      "words": [
+        {
+          "word": "From",
+          "start": 26.927,
+          "end": 27.18
+        },
+        {
+          "word": "kinetic",
+          "start": 27.18,
+          "end": 27.623
+        },
+        {
+          "word": "typography",
+          "start": 27.623,
+          "end": 28.255
+        },
+        {
+          "word": "to",
+          "start": 28.255,
+          "end": 28.382
+        },
+        {
+          "word": "staggered",
+          "start": 28.382,
+          "end": 28.951
+        },
+        {
+          "word": "icon",
+          "start": 28.951,
+          "end": 29.204
+        },
+        {
+          "word": "pops",
+          "start": 29.204,
+          "end": 29.457
+        },
+        {
+          "word": "and",
+          "start": 29.457,
+          "end": 29.646
+        },
+        {
+          "word": "path-drawing",
+          "start": 29.646,
+          "end": 30.342
+        },
+        {
+          "word": "connectors,",
+          "start": 30.342,
+          "end": 31.164
+        },
+        {
+          "word": "nineteen",
+          "start": 31.164,
+          "end": 31.67
+        },
+        {
+          "word": "installable",
+          "start": 31.67,
+          "end": 32.366
+        },
+        {
+          "word": "packs",
+          "start": 32.366,
+          "end": 32.682
+        },
+        {
+          "word": "turn",
+          "start": 32.682,
+          "end": 32.935
+        },
+        {
+          "word": "coding",
+          "start": 32.935,
+          "end": 33.314
+        },
+        {
+          "word": "agents",
+          "start": 33.314,
+          "end": 33.694
+        },
+        {
+          "word": "into",
+          "start": 33.694,
+          "end": 33.947
+        },
+        {
+          "word": "senior",
+          "start": 33.947,
+          "end": 34.326
+        },
+        {
+          "word": "motion",
+          "start": 34.326,
+          "end": 34.706
+        },
+        {
+          "word": "designers.",
+          "start": 34.706,
+          "end": 35.465
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "act": 5,
+      "title": "Craft Over Chaos",
+      "text": "Motion Skills by iart. Craft over chaos.",
+      "voice": "bf_emma",
+      "speech_start": 35.715,
+      "speech_end": 38.326,
+      "start": 35.715,
+      "end": 39.526,
+      "duration": 3.811,
+      "words": [
+        {
+          "word": "Motion",
+          "start": 35.715,
+          "end": 36.127
+        },
+        {
+          "word": "Skills",
+          "start": 36.127,
+          "end": 36.539
+        },
+        {
+          "word": "by",
+          "start": 36.539,
+          "end": 36.677
+        },
+        {
+          "word": "iart.",
+          "start": 36.677,
+          "end": 37.157
+        },
+        {
+          "word": "Craft",
+          "start": 37.157,
+          "end": 37.501
+        },
+        {
+          "word": "over",
+          "start": 37.501,
+          "end": 37.776
+        },
+        {
+          "word": "chaos.",
+          "start": 37.776,
+          "end": 38.326
+        }
+      ]
+    }
+  ],
+  "captions": [
+    {
+      "start": 0.35,
+      "end": 3.52,
+      "text": "Good motion direction is subtraction. Motion Skills gives"
+    },
+    {
+      "start": 3.52,
+      "end": 6.629,
+      "text": "your coding agent fifty-six studio craft skills, starting"
+    },
+    {
+      "start": 6.629,
+      "end": 9.25,
+      "text": "with one locked easing language and zero dashboard"
+    },
+    {
+      "start": 9.25,
+      "end": 9.859,
+      "text": "clutter."
+    },
+    {
+      "start": 10.159,
+      "end": 12.253,
+      "text": "In data video, the chart is the film."
+    },
+    {
+      "start": 12.253,
+      "end": 15.64,
+      "text": "Every frame computes values directly\u2014warm paper, black ink,"
+    },
+    {
+      "start": 15.64,
+      "end": 18.781,
+      "text": "and geometry that makes acceleration instantly visible."
+    },
+    {
+      "start": 19.081,
+      "end": 22.146,
+      "text": "Spring physics give rank overtakes physical weight, while"
+    },
+    {
+      "start": 22.146,
+      "end": 24.74,
+      "text": "tabular numbers settle cleanly with zero jitter and"
+    },
+    {
+      "start": 24.74,
+      "end": 26.627,
+      "text": "disciplined editorial restraint."
+    },
+    {
+      "start": 26.927,
+      "end": 29.646,
+      "text": "From kinetic typography to staggered icon pops and"
+    },
+    {
+      "start": 29.646,
+      "end": 33.694,
+      "text": "path-drawing connectors, nineteen installable packs turn coding agents"
+    },
+    {
+      "start": 33.694,
+      "end": 35.465,
+      "text": "into senior motion designers."
+    },
+    {
+      "start": 35.715,
+      "end": 38.326,
+      "text": "Motion Skills by iart. Craft over chaos."
+    }
+  ]
+}

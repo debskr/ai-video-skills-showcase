@@ -1,0 +1,27 @@
+{
+  "source_skill": "iart-ai/motion-skills",
+  "skills_applied": [
+    "motion-art-direction",
+    "chart-animation",
+    "animated-infographic",
+    "animation-principles"
+  ],
+  "tone_matrix": "calm-sharp",
+  "personality": "Premium Editorial",
+  "palette": {
+    "ground": "#F6F2E9",
+    "surface": "#EFE9DC",
+    "ink_primary": "#141413",
+    "ink_secondary": "#57534E",
+    "accent": "#D9381E",
+    "rule": "#D6CFC2"
+  },
+  "spec": {
+    "easing_family": "cubic-bezier(0.22, 1, 0.36, 1)",
+    "base_timing_unit_sec": 0.4,
+    "stagger_ms": 60,
+    "hold_discipline_sec": 0.35,
+    "chrome": "none",
+    "glow": "none"
+  }
+}

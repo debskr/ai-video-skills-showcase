@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Motion-Skills — Craft Over Chaos</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1280px;
+    height: 720px;
+    overflow: hidden;
+    background: #F6F2E9;
+    font-family: 'Inter', 'IBM Plex Sans', sans-serif;
+    color: #141413;
+    -webkit-font-smoothing: antialiased;
+  }
+  canvas { display: block; width: 1280px; height: 720px; }
+</style>
+</head>
+<body>
+<canvas id="stage" width="1280" height="720"></canvas>
+<script>
+(() => {
+  const canvas = document.getElementById("stage");
+  const ctx = canvas.getContext("2d");
+  const W = 1280, H = 720;
+
+  let SEGMENTS = [], CAPTIONS = [], DURATION = 38;
+
+  // Locked editorial palette (anti-slop: warm archival paper, black ink, 1 vermilion accent, NO glow, NO chrome)
+  const C = {
+    ground: "#F6F2E9",
+    surface: "#ECE5D6",
+    ink: "#141413",
+    muted: "#57534E",
+    rule: "#CFC6B5",
+    accent: "#D9381E",
+  };
+
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const prog = (t, s, e) => clamp((t - s) / Math.max(0.001, e - s), 0, 1);
+  // Locked motion-art-direction signature curve ≈ cubic-bezier(0.22, 1, 0.36, 1)
+  const easeSig = (t) => {
+    t = clamp(t, 0, 1);
+    return 1 - Math.pow(1 - t, 3.6);
+  };
+  const springPop = (t) => {
+    t = clamp(t, 0, 1);
+    if (t === 0 || t === 1) return t;
+    return 1 - Math.exp(-6.5 * t) * Math.cos(11.5 * t);
+  };
+
+  function rr(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+  }
+
+  function drawPaperGround() {
+    ctx.fillStyle = C.ground;
+    ctx.fillRect(0, 0, W, H);
+    // Subtle archival drafting margin hairlines (no corner chrome / no step counters!)
+    ctx.strokeStyle = "rgba(20,20,19,0.06)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(72, 48); ctx.lineTo(W - 72, 48);
+    ctx.moveTo(72, H - 72); ctx.lineTo(W - 72, H - 72);
+    ctx.stroke();
+  }
+
+  function drawEditorialCaption(t) {
+    const cap = CAPTIONS.find((c) => t >= c.start - 0.04 && t <= c.end + 0.1);
+    if (!cap) return;
+    ctx.save();
+    ctx.font = "500 18px 'IBM Plex Sans', sans-serif";
+    ctx.fillStyle = C.muted;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(cap.text, W / 2, H - 36);
+    ctx.restore();
+  }
+
+  // ACT 1: Motion Art Direction — Subtraction & Locked Motion Language Spec
+  function drawAct1(lt, dur) {
+    const p1 = easeSig(prog(lt, 0.0, 0.75));
+    const ruleP = easeSig(prog(lt, 0.35, 1.15));
+
+    // Monumental subject filling the frame
+    ctx.save();
+    ctx.globalAlpha = p1;
+    ctx.translate(0, (1 - p1) * 26);
+
+    ctx.fillStyle = C.accent;
+    ctx.font = "700 15px 'JetBrains Mono', monospace";
+    ctx.fillText("MOTION ART DIRECTION · CALM-SHARP SPEC", 72, 118);
+
+    ctx.fillStyle = C.ink;
+    ctx.font = "900 132px 'Inter Display', 'Inter', sans-serif";
+    ctx.fillText("56 SKILLS.", 68, 250);
+
+    ctx.fillStyle = C.muted;
+    ctx.font = "500 32px 'IBM Plex Sans', sans-serif";
+    ctx.fillText("One easing language. Zero visual noise.", 74, 306);
+    ctx.restore();
+
+    // Signature vermilion ink rule sweeping across full width
+    ctx.fillStyle = C.accent;
+    ctx.fillRect(72, 344, (W - 144) * ruleP, 4);
+
+    // 4-column locked Motion Language Spec (60ms stagger cascade!)
+    const specs = [
+      ["EASING FAMILY", "cubic-bezier(.22,1,.36,1)", "Decelerate · soft landing"],
+      ["BASE TIMING", "400 ms", "Atomic rhythm unit"],
+      ["STAGGER CASCADE", "60 ms", "Crisp grouped entry"],
+      ["RESTRAINT PASS", "Zero Glow", "No chrome · 1 accent"],
+    ];
+
+    const colW = (W - 144 - 72) / 4;
+    specs.forEach(([k, val, sub], i) => {
+      const sp = easeSig(prog(lt, 1.0 + i * 0.14, 1.55 + i * 0.14));
+      const x = 72 + i * (colW + 24);
+      const y = 388;
+      ctx.save();
+      ctx.globalAlpha = sp;
+      ctx.translate(0, (1 - sp) * 20);
+      ctx.fillStyle = C.surface;
+      rr(x, y, colW, 186, 10);
+      ctx.fill();
+
+      ctx.fillStyle = i === 3 ? C.accent : C.muted;
+      ctx.font = "700 12px 'JetBrains Mono', monospace";
+      ctx.fillText(k, x + 22, y + 36);
+
+      ctx.fillStyle = C.ink;
+      ctx.font = "800 22px 'Inter', sans-serif";
+      ctx.fillText(val, x + 22, y + 88);
+
+      ctx.strokeStyle = C.rule;
+      ctx.beginPath(); ctx.moveTo(x + 22, y + 118); ctx.lineTo(x + colW - 22, y + 118); ctx.stroke();
+
+      ctx.fillStyle = C.muted;
+      ctx.font = "500 14px 'IBM Plex Sans', sans-serif";
+      ctx.fillText(sub, x + 22, y + 150);
+      ctx.restore();
+    });
+  }
+
+  // ACT 2: Full-Bleed Staircase Acceleration Chart (direct from chart-animation/SKILL.md!)
+  function drawAct2(lt, dur) {
+    // World population / capability acceleration staircase: steps get visibly narrower!
+    const steps = [
+      { label: "1B", years: 123, yr: 1804 },
+      { label: "2B", years: 33, yr: 1927 },
+      { label: "3B", years: 14, yr: 1960 },
+      { label: "4B", years: 13, yr: 1974 },
+      { label: "5B", years: 12, yr: 1987 },
+      { label: "6B", years: 12, yr: 1999 },
+      { label: "7B", years: 11, yr: 2011 },
+      { label: "8B", years: 11, yr: 2022 },
+    ];
+    const totalYears = steps.reduce((a, b) => a + b.years, 0);
+
+    const chartX = 82, chartY = 148, chartW = W - 164, chartH = 445;
+    const drawP = easeSig(prog(lt, 0.25, dur - 0.9));
+    const activeFloat = drawP * steps.length;
+    const shownB = Math.max(1, Math.min(8, Math.ceil(activeFloat)));
+    const curStepIdx = clamp(Math.floor(activeFloat), 0, steps.length - 1);
+
+    // Big tabular headline counter top-left (few words, set huge!)
+    ctx.save();
+    ctx.fillStyle = C.muted;
+    ctx.font = "600 14px 'JetBrains Mono', monospace";
+    ctx.fillText("THE CHART IS THE FILM  ·  EACH STEP = +1 BILLION", chartX, 94);
+
+    ctx.fillStyle = C.ink;
+    ctx.font = "900 84px 'Inter Display', 'Inter', sans-serif";
+    ctx.fillText(`${shownB} BILLION`, chartX, 178);
+
+    ctx.fillStyle = C.accent;
+    ctx.font = "700 28px 'JetBrains Mono', monospace";
+    ctx.fillText(`${steps[curStepIdx].yr}  (${steps[curStepIdx].years} yrs)`, chartX + 440, 168);
+    ctx.restore();
+
+    // Subtle baseline & y-axis rules
+    ctx.strokeStyle = C.rule;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(chartX, chartY + chartH);
+    ctx.lineTo(chartX + chartW, chartY + chartH);
+    ctx.stroke();
+
+    // Draw staircase filling 85% of the canvas width
+    let curX = chartX;
+    const stepH = (chartH - 50) / steps.length;
+
+    ctx.save();
+    for (let i = 0; i < steps.length; i++) {
+      const s = steps[i];
+      const sw = (s.years / totalYears) * chartW;
+      const localP = clamp(activeFloat - i, 0, 1);
+      const yTop = chartY + chartH - (i + 1) * stepH;
+
+      if (localP > 0) {
+        const fillW = sw * easeSig(localP);
+        const isLast = i >= 6;
+
+        // Column body
+        ctx.fillStyle = isLast ? "rgba(217,56,30,0.16)" : "rgba(20,20,19,0.06)";
+        ctx.fillRect(curX, yTop, fillW, (i + 1) * stepH);
+
+        // Bold crisp staircase top stroke
+        ctx.strokeStyle = isLast ? C.accent : C.ink;
+        ctx.lineWidth = isLast ? 4.5 : 3.2;
+        ctx.beginPath();
+        // Vertical riser
+        if (i > 0) {
+          ctx.moveTo(curX, yTop + stepH);
+          ctx.lineTo(curX, yTop);
+        }
+        // Horizontal tread
+        ctx.moveTo(curX, yTop);
+        ctx.lineTo(curX + fillW, yTop);
+        ctx.stroke();
+
+        // Compact duration label beneath tread when wide enough or on last
+        if (localP > 0.65 && (sw > 46 || i === steps.length - 1)) {
+          ctx.fillStyle = isLast ? C.accent : C.muted;
+          ctx.font = "700 13px 'JetBrains Mono', monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(`${s.years}y`, curX + Math.max(sw / 2, 18), yTop - 10);
+          ctx.textAlign = "left";
+        }
+      }
+      curX += sw;
+    }
+
+    // Callout arrow on final compressed steps
+    const callP = easeSig(prog(lt, dur * 0.62, dur * 0.78));
+    if (callP > 0.01) {
+      ctx.globalAlpha = callP;
+      ctx.fillStyle = C.accent;
+      ctx.font = "800 22px 'Inter', sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText("11× FASTER ACCELERATION", chartX + chartW, 134);
+      ctx.fillStyle = C.muted;
+      ctx.font = "500 15px 'IBM Plex Sans', sans-serif";
+      ctx.fillText("Width encodes years — no legend required.", chartX + chartW, 160);
+      ctx.textAlign = "left";
+    }
+    ctx.restore();
+  }
+
+  // ACT 3: Spring-Physics Overtake Bar Race (bars fill frame, leader slows & annotates overtake!)
+  function drawAct3(lt, dur) {
+    const pHead = easeSig(prog(lt, 0, 0.5));
+    ctx.save();
+    ctx.globalAlpha = pHead;
+    ctx.fillStyle = C.muted;
+    ctx.font = "600 14px 'JetBrains Mono', monospace";
+    ctx.fillText("SPRING-PHYSICS RANKING  ·  CRAFT SCORE", 72, 96);
+    ctx.fillStyle = C.ink;
+    ctx.font = "900 48px 'Inter Display', 'Inter', sans-serif";
+    ctx.fillText("Restraint Overtakes Visual Noise.", 72, 152);
+    ctx.restore();
+
+    const tRace = prog(lt, 0.35, dur - 0.8);
+    // Hero bar starts #4 and overtakes #1 smoothly with spring weight!
+    const overtake = springPop(prog(tRace, 0.28, 0.76));
+
+    const items = [
+      {
+        name: "Motion-Skills Agent",
+        val: lerp(34, 96, easeSig(tRace)),
+        rank: lerp(3, 0, overtake),
+        hero: true,
+      },
+      {
+        name: "Generic Dark-Neon Prompt",
+        val: lerp(68, 72, tRace),
+        rank: lerp(0, 1, clamp(overtake * 1.15, 0, 1)),
+        hero: false,
+      },
+      {
+        name: "Unstyled Keyframe Script",
+        val: lerp(54, 59, tRace),
+        rank: lerp(1, 2, clamp(overtake * 1.1, 0, 1)),
+        hero: false,
+      },
+      {
+        name: "Static Slide Export",
+        val: lerp(42, 45, tRace),
+        rank: lerp(2, 3, clamp(overtake * 1.05, 0, 1)),
+        hero: false,
+      },
+    ];
+
+    const bx = 72, baseY = 212, rowStep = 104, maxW = 900;
+
+    items.forEach((it) => {
+      const y = baseY + it.rank * rowStep;
+      const bw = (it.val / 100) * maxW;
+
+      ctx.save();
+      ctx.fillStyle = it.hero ? C.accent : C.ink;
+      rr(bx, y + 22, bw, 50, 6);
+      ctx.fill();
+
+      ctx.fillStyle = it.hero ? C.accent : C.muted;
+      ctx.font = it.hero ? "800 17px 'Inter', sans-serif" : "600 16px 'Inter', sans-serif";
+      ctx.fillText(it.name, bx, y + 14);
+
+      // Tabular number settling right beside bar end
+      ctx.fillStyle = it.hero ? C.accent : C.ink;
+      ctx.font = "800 34px 'JetBrains Mono', monospace";
+      ctx.fillText(String(Math.round(it.val)), bx + bw + 22, y + 58);
+      ctx.restore();
+    });
+
+    // Editorial overtake callout pill once pass occurs
+    const passP = easeSig(prog(tRace, 0.58, 0.78));
+    if (passP > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = passP;
+      ctx.fillStyle = C.surface;
+      ctx.strokeStyle = C.accent;
+      ctx.lineWidth = 2;
+      rr(W - 390, 96, 318, 52, 8);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = C.accent;
+      ctx.font = "700 14px 'JetBrains Mono', monospace";
+      ctx.fillText("↑ OVERTAKE · SPRING DAMPING 12", W - 368, 127);
+      ctx.restore();
+    }
+  }
+
+  // ACT 4: Animated Infographic — Spring Icon Pops + Path-Drawing Connectors
+  function drawAct4(lt, dur) {
+    const pHead = easeSig(prog(lt, 0, 0.55));
+    ctx.save();
+    ctx.globalAlpha = pHead;
+    ctx.fillStyle = C.muted;
+    ctx.font = "600 14px 'JetBrains Mono', monospace";
+    ctx.fillText("19 INSTALLABLE PACKS  ·  ANIMATED INFOGRAPHIC FLOW", 72, 102);
+    ctx.fillStyle = C.ink;
+    ctx.font = "900 48px 'Inter Display', 'Inter', sans-serif";
+    ctx.fillText("Every Beat Connects With Intent.", 72, 158);
+    ctx.restore();
+
+    const nodes = [
+      { n: "01", title: "Direction", desc: "Lock tone, curve & palette", icon: "compass" },
+      { n: "02", title: "Typography", desc: "Kinetic weight & timing", icon: "type" },
+      { n: "03", title: "Data-Viz", desc: "Frame-pure scale math", icon: "bars" },
+      { n: "04", title: "Master", desc: "Clean 720p/1080p MP4", icon: "play" },
+    ];
+
+    const cardW = 242, cardH = 310, gap = 56, startX = 72, startY = 232;
+
+    // Animated path-drawing connectors synced right as each node settles
+    for (let i = 0; i < nodes.length - 1; i++) {
+      const cp = easeSig(prog(lt, 0.85 + i * 0.65, 1.35 + i * 0.65));
+      if (cp <= 0) continue;
+      const x1 = startX + i * (cardW + gap) + cardW;
+      const x2 = x1 + gap;
+      const ym = startY + cardH / 2;
+      ctx.save();
+      ctx.strokeStyle = i === 2 ? C.accent : C.ink;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x1, ym);
+      ctx.lineTo(lerp(x1, x2, cp), ym);
+      ctx.stroke();
+      if (cp > 0.85) {
+        ctx.fillStyle = i === 2 ? C.accent : C.ink;
+        ctx.beginPath();
+        ctx.moveTo(x2, ym);
+        ctx.lineTo(x2 - 10, ym - 6);
+        ctx.lineTo(x2 - 10, ym + 6);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    nodes.forEach((nd, i) => {
+      const enter = easeSig(prog(lt, 0.25 + i * 0.65, 0.8 + i * 0.65));
+      const pop = springPop(prog(lt, 0.35 + i * 0.65, 1.0 + i * 0.65));
+      const x = startX + i * (cardW + gap);
+      const y = startY;
+
+      ctx.save();
+      ctx.globalAlpha = enter;
+      ctx.translate(0, (1 - enter) * 24);
+
+      ctx.fillStyle = C.surface;
+      ctx.strokeStyle = i === 3 ? C.accent : C.rule;
+      ctx.lineWidth = i === 3 ? 2.5 : 1.5;
+      rr(x, y, cardW, cardH, 14);
+      ctx.fill(); ctx.stroke();
+
+      // Icon circle with spring scale-overshoot pop!
+      ctx.save();
+      ctx.translate(x + cardW / 2, y + 86);
+      ctx.scale(pop, pop);
+      ctx.fillStyle = i === 3 ? C.accent : C.ink;
+      ctx.beginPath(); ctx.arc(0, 0, 38, 0, Math.PI * 2); ctx.fill();
+
+      // Crisp geometric vector glyphs
+      ctx.strokeStyle = C.ground;
+      ctx.fillStyle = C.ground;
+      ctx.lineWidth = 3;
+      if (nd.icon === "compass") {
+        ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-8, 8); ctx.lineTo(9, -9); ctx.stroke();
+      } else if (nd.icon === "type") {
+        ctx.font = "900 30px 'Inter Display', sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("Aa", 0, 2);
+      } else if (nd.icon === "bars") {
+        ctx.fillRect(-15, 2, 7, 14);
+        ctx.fillRect(-3, -10, 7, 26);
+        ctx.fillRect(9, -18, 7, 34);
+      } else {
+        ctx.beginPath(); ctx.moveTo(-8, -13); ctx.lineTo(14, 0); ctx.lineTo(-8, 13); ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = C.muted;
+      ctx.font = "700 12px 'JetBrains Mono', monospace";
+      ctx.fillText(`PACK 0${i + 1}`, x + cardW / 2, y + 162);
+
+      ctx.fillStyle = C.ink;
+      ctx.font = "800 28px 'Inter Display', sans-serif";
+      ctx.fillText(nd.title, x + cardW / 2, y + 206);
+
+      ctx.fillStyle = C.muted;
+      ctx.font = "500 15px 'IBM Plex Sans', sans-serif";
+      ctx.fillText(nd.desc, x + cardW / 2, y + 244);
+      ctx.textAlign = "left";
+      ctx.restore();
+    });
+  }
+
+  // ACT 5: Print-Editorial Closing Poster
+  function drawAct5(lt, dur) {
+    const p1 = easeSig(prog(lt, 0, 0.7));
+    const p2 = easeSig(prog(lt, 0.45, 1.1));
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.globalAlpha = p1;
+    ctx.translate(0, (1 - p1) * 20);
+
+    ctx.fillStyle = C.muted;
+    ctx.font = "700 15px 'JetBrains Mono', monospace";
+    ctx.fillText("IART-AI  ·  56 OPEN-SOURCE MOTION SKILLS", W / 2, 232);
+
+    ctx.fillStyle = C.ink;
+    ctx.font = "900 92px 'Inter Display', 'Inter', sans-serif";
+    const mainTxt = "CRAFT OVER CHAOS";
+    const mw = ctx.measureText(mainTxt).width;
+    ctx.fillText(mainTxt, W / 2 - 12, 336);
+    ctx.fillStyle = C.accent;
+    ctx.fillText(".", W / 2 + mw / 2 + 2, 336);
+    ctx.restore();
+
+    ctx.save();
+    ctx.globalAlpha = p2;
+    ctx.fillStyle = C.accent;
+    ctx.fillRect(W / 2 - 180 * p2, 374, 360 * p2, 4);
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = C.muted;
+    ctx.font = "600 17px 'JetBrains Mono', monospace";
+    ctx.fillText("github.com/iart-ai/motion-skills   ·   Kokoro TTS (bf_emma)", W / 2, 430);
+    ctx.restore();
+  }
+
+  function renderFrame(t) {
+    t = clamp(t, 0, DURATION);
+    let idx = SEGMENTS.findIndex((s) => t >= s.start && t < s.end);
+    if (idx === -1) idx = SEGMENTS.length - 1;
+    const seg = SEGMENTS[idx];
+    const lt = Math.max(0, t - seg.start);
+    const dur = Math.max(0.5, seg.end - seg.start);
+
+    drawPaperGround();
+
+    const fadeIn = easeSig(prog(lt, 0, 0.3));
+    const fadeOut = idx < SEGMENTS.length - 1 ? 1 - easeSig(prog(lt, dur - 0.22, dur)) : 1;
+
+    ctx.save();
+    ctx.globalAlpha = Math.min(fadeIn, fadeOut);
+    if (idx === 0) drawAct1(lt, dur);
+    else if (idx === 1) drawAct2(lt, dur);
+    else if (idx === 2) drawAct3(lt, dur);
+    else if (idx === 3) drawAct4(lt, dur);
+    else drawAct5(lt, dur);
+    ctx.restore();
+
+    drawEditorialCaption(t);
+  }
+
+  window.__seek = renderFrame;
+
+  fetch("./output/timeline.json")
+    .then((r) => r.json())
+    .then((tl) => {
+      SEGMENTS = tl.segments;
+      CAPTIONS = tl.captions;
+      DURATION = tl.duration;
+      window.DURATION = DURATION;
+      renderFrame(0);
+      window.READY = true;
+    });
+})();
+</script>
+</body>
+</html>
