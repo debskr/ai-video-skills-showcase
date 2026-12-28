@@ -6,6 +6,8 @@
 - **Audio Master:** `-14 LUFS` stereo mix with sidechain-ducked cinematic underscore & Foley
 - **Video Output (Baseline):** [`output/explainer_video_showcase.mp4`](./output/explainer_video_showcase.mp4)
 - **Hero Screenshot (Baseline):** [`output/screenshot.png`](./output/screenshot.png)
+- **Video Output (MotionMaxxing Edition):** [`output/explainer_video_motionmaxxing.mp4`](./output/explainer_video_motionmaxxing.mp4) ([`motionmaxxing.html`](./motionmaxxing.html) · [`NOTE.md`](./NOTE.md))
+- **Hero Screenshot (MotionMaxxing Edition):** [`output/screenshot_motionmaxxing.png`](./output/screenshot_motionmaxxing.png)
 
 ## Why This Justifies Explainer-Video's Potential
 

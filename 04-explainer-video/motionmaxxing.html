@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Explainer-Video · MotionMaxxing Edition</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1280px;
+    height: 720px;
+    overflow: hidden;
+    background: #F4EFE6;
+    font-family: 'Inter', 'IBM Plex Sans', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  #wrap { position: relative; width: 1280px; height: 720px; }
+  #gl, #hud {
+    position: absolute;
+    inset: 0;
+    width: 1280px;
+    height: 720px;
+    display: block;
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="gl" width="1280" height="720"></canvas>
+  <canvas id="hud" width="1280" height="720"></canvas>
+</div>
+<script type="module">
+import * as THREE from "/three/build/three.module.js";
+
+const W = 1280, H = 720;
+const glCanvas = document.getElementById("gl");
+const hudCanvas = document.getElementById("hud");
+const ctx = hudCanvas.getContext("2d");
+
+let SEGMENTS = [], CAPTIONS = [], DURATION = 57.2;
+
+// ===== MEASURED PRO EASES FROM Tejashmakwana/motionmaxxing (runtime/motion.js) =====
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const prog = (t, s, e) => clamp((t - s) / Math.max(0.001, e - s), 0, 1);
+const guard = (f) => (t) => (t <= 0 ? 0 : t >= 1 ? 1 : f(t));
+const powerOut = (p) => (t) => 1 - Math.pow(1 - t, p);
+const powerIn = (p) => (t) => Math.pow(t, p);
+const expoOut = (k) => { const d = 1 - Math.exp(-k); return (t) => (1 - Math.exp(-k * t)) / d; };
+const snapRamp = (w, tau) => { const n = w * (1 - Math.exp(-1 / tau)) + (1 - w); return (t) => (w * (1 - Math.exp(-t / tau)) + (1 - w) * t) / n; };
+const snapOver = (A, ta, td) => { const f = (t) => (1 + A * Math.exp(-t / td)) * (1 - Math.exp(-t / ta)); const n = f(1); return (t) => f(t) / n; };
+
+const EASE = {
+  crashIn: guard(snapOver(2.0, 0.19, 0.218)),
+  snapSettle: guard(snapRamp(0.942, 0.118)),
+  softLand: guard(expoOut(3.41)),
+  whip: guard(powerOut(2.52)),
+  glide: guard(powerOut(1.7)),
+  accelExit: guard(powerIn(2.6)),
+  crashOut: guard(powerIn(3.97)),
+};
+
+function makeRng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// ===== PROCEDURAL MARBLE & TRAVERTINE TEXTURE FOR THREE.JS =====
+function makeStoneTexture(baseHex, veinHex, seed) {
+  const c = document.createElement("canvas");
+  c.width = 256; c.height = 256;
+  const g = c.getContext("2d");
+  g.fillStyle = baseHex;
+  g.fillRect(0, 0, 256, 256);
+  const r = makeRng(seed);
+  g.strokeStyle = veinHex;
+  for (let i = 0; i < 28; i++) {
+    g.lineWidth = 0.6 + r() * 1.8;
+    g.globalAlpha = 0.08 + r() * 0.16;
+    g.beginPath();
+    let x = r() * 256, y = 0;
+    g.moveTo(x, y);
+    for (let s = 0; s < 8; s++) {
+      x += (r() - 0.5) * 40;
+      y += 32;
+      g.lineTo(x, y);
+    }
+    g.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
+
+// ===== THREE.JS STUDIO GALLERY WORLD (ACES FILMIC + REAL SOFT SHADOWS + ZERO OVERLAP!) =====
+const renderer = new THREE.WebGLRenderer({
+  canvas: glCanvas,
+  antialias: true,
+  alpha: true,
+  preserveDrawingBuffer: true,
+});
+renderer.setSize(W, H, false);
+renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.14;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("#F5F0E6");
+scene.fog = new THREE.FogExp2("#EFE9DC", 0.018);
+
+const camera = new THREE.PerspectiveCamera(38, W / H, 0.1, 100);
+
+const hemi = new THREE.HemisphereLight(0xfffdf8, 0xc9bfb0, 1.0);
+scene.add(hemi);
+
+const sun = new THREE.DirectionalLight(0xfff3dd, 2.75);
+sun.position.set(11, 16, 9);
+sun.castShadow = true;
+sun.shadow.mapSize.width = 2048;
+sun.shadow.mapSize.height = 2048;
+sun.shadow.camera.near = 1;
+sun.shadow.camera.far = 45;
+const sd = 12;
+sun.shadow.camera.left = -sd; sun.shadow.camera.right = sd;
+sun.shadow.camera.top = sd; sun.shadow.camera.bottom = -sd;
+sun.shadow.bias = -0.0004;
+scene.add(sun);
+
+const rim = new THREE.DirectionalLight(0xc7dcff, 0.85);
+rim.position.set(-12, 7, -9);
+scene.add(rim);
+
+// Travertine architectural gallery plinth + fine grid floor
+const floorTex = makeStoneTexture("#ECE6DA", "#B8AEA0", 101);
+floorTex.repeat.set(6, 6);
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(70, 70),
+  new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.82, metalness: 0.04 })
+);
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+
+// Circular stone pedestal dais elevating the hero sculpture
+const dais = new THREE.Mesh(
+  new THREE.CylinderGeometry(3.8, 4.05, 0.24, 64),
+  new THREE.MeshStandardMaterial({ color: 0xe3dccf, roughness: 0.72, metalness: 0.05 })
+);
+dais.position.set(1.6, 0.12, 0);
+dais.receiveShadow = true;
+dais.castShadow = true;
+scene.add(dais);
+
+// Three architectural monoliths placed cleanly on right two-thirds (x centered at +1.6)
+const matStone = new THREE.MeshStandardMaterial({ map: makeStoneTexture("#DED7C9", "#A89F90", 202), roughness: 0.58, metalness: 0.08 });
+const matObsidian = new THREE.MeshStandardMaterial({ map: makeStoneTexture("#182130", "#334155", 303), roughness: 0.24, metalness: 0.42 });
+const matCrimson = new THREE.MeshStandardMaterial({ map: makeStoneTexture("#D91E43", "#7F1027", 404), roughness: 0.26, metalness: 0.22 });
+const matBrass = new THREE.MeshStandardMaterial({ color: 0xdfb15b, roughness: 0.18, metalness: 0.88 });
+
+const towers = [
+  { mesh: new THREE.Mesh(new THREE.BoxGeometry(1.02, 1, 1.02), matStone), x: 0.15, z: -0.95, h: 2.35 },
+  { mesh: new THREE.Mesh(new THREE.BoxGeometry(1.18, 1, 1.18), matObsidian), x: 1.65, z: 0.0, h: 3.95 },
+  { mesh: new THREE.Mesh(new THREE.BoxGeometry(1.02, 1, 1.02), matCrimson), x: 3.15, z: 0.85, h: 2.95 },
+];
+towers.forEach((tw) => {
+  tw.mesh.castShadow = true;
+  tw.mesh.receiveShadow = true;
+  scene.add(tw.mesh);
+});
+
+const prism = new THREE.Mesh(new THREE.OctahedronGeometry(0.62, 0), matBrass);
+prism.castShadow = true;
+scene.add(prism);
+
+const ring = new THREE.Mesh(new THREE.TorusGeometry(2.35, 0.048, 20, 96), matBrass);
+ring.rotation.x = Math.PI * 0.43;
+ring.position.set(1.65, 2.25, 0);
+ring.castShadow = true;
+scene.add(ring);
+
+// Floating architectural brass spheres orbiting the sculpture
+const orbGroup = new THREE.Group();
+orbGroup.position.set(1.65, 2.25, 0);
+for (let i = 0; i < 3; i++) {
+  const orb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 24, 24), matBrass);
+  const a = (i / 3) * Math.PI * 2;
+  orb.position.set(Math.cos(a) * 2.35, 0, Math.sin(a) * 2.35);
+  orb.castShadow = true;
+  orbGroup.add(orb);
+}
+scene.add(orbGroup);
+
+function update3D(lt, dur, isFinale) {
+  // Golden-hour sun shift on finale!
+  sun.color.setHex(isFinale ? 0xffdfb2 : 0xfff3dd);
+  sun.position.set(isFinale ? 13 : 11, isFinale ? 11 : 16, 9);
+
+  towers.forEach((tw, i) => {
+    const h = isFinale
+      ? tw.h
+      : Math.max(0.08, tw.h * EASE.snapSettle(prog(lt, 0.1 + i * 0.24, 1.35 + i * 0.24)));
+    tw.mesh.scale.y = h;
+    tw.mesh.position.set(tw.x, 0.24 + h / 2, tw.z);
+  });
+
+  // Gentle living motion until final 1.1s resolve on finale (Gate G3!)
+  const motionTime = isFinale ? Math.min(lt, Math.max(1.2, dur - 1.1)) : lt;
+  prism.position.set(1.65, 4.95 + Math.sin(motionTime * 1.9) * 0.2, 0);
+  prism.rotation.y = motionTime * 0.85;
+  prism.rotation.x = Math.sin(motionTime * 0.6) * 0.22;
+  ring.rotation.z = motionTime * 0.42;
+  orbGroup.rotation.y = -motionTime * 0.55;
+
+  // Carefully framed camera so 3D sculpture occupies right 58% with ZERO text collision!
+  const orbit = isFinale
+    ? lerp(0.18, 0.52, EASE.glide(prog(motionTime, 0, Math.max(1.2, dur - 1.1))))
+    : -0.22 + lt * 0.055;
+  const dist = isFinale ? lerp(11.4, 10.2, EASE.softLand(prog(motionTime, 0, 2.2))) : lerp(12.2, 10.4, EASE.softLand(prog(lt, 0, 3.0)));
+  camera.position.set(Math.sin(orbit) * dist - 0.5, lerp(4.6, 3.55, EASE.softLand(prog(motionTime, 0, 2.6))), Math.cos(orbit) * dist);
+  camera.lookAt(0.25, 2.15, 0);
+  renderer.render(scene, camera);
+}
+
+// Pre-bake archival newsprint plate for Vox world
+const voxPlate = document.createElement("canvas");
+voxPlate.width = W; voxPlate.height = H;
+{
+  const g = voxPlate.getContext("2d");
+  const bg = g.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, "#FCF5E4");
+  bg.addColorStop(1, "#F2E6CC");
+  g.fillStyle = bg;
+  g.fillRect(0, 0, W, H);
+  const r = makeRng(7771);
+  const img = g.getImageData(0, 0, W, H);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const n = (r() - 0.5) * 10;
+    img.data[i] = clamp(img.data[i] + n, 0, 255);
+    img.data[i + 1] = clamp(img.data[i + 1] + n, 0, 255);
+    img.data[i + 2] = clamp(img.data[i + 2] + n * 0.9, 0, 255);
+  }
+  g.putImageData(img, 0, 0);
+  // Subtle halftone radial wash
+  g.fillStyle = "rgba(20,20,19,0.075)";
+  for (let x = 60; x < W - 40; x += 18) {
+    for (let y = 40; y < H - 40; y += 18) {
+      const d = Math.hypot(x - W * 0.78, y - H * 0.36);
+      const rad = clamp(4.2 - d / 135, 0.6, 3.8);
+      if (rad > 0.8) {
+        g.beginPath(); g.arc(x, y, rad, 0, Math.PI * 2); g.fill();
+      }
+    }
+  }
+}
+
+function drawGrain(t) {
+  const rand = makeRng(Math.floor(t * 24) * 5381 + 31);
+  ctx.save();
+  ctx.fillStyle = "rgba(20,20,19,0.028)";
+  for (let i = 0; i < 360; i++) {
+    ctx.fillRect(rand() * W, rand() * H, 1.5, 1.5);
+  }
+  ctx.restore();
+}
+
+function drawQuietSubtitle(t, dark) {
+  const cap = CAPTIONS.find((c) => t >= c.start - 0.06 && t <= c.end + 0.08);
+  if (!cap) return;
+  ctx.save();
+  ctx.font = "500 17.5px 'IBM Plex Sans', sans-serif";
+  ctx.fillStyle = dark ? "rgba(248,250,252,0.72)" : "rgba(20,22,28,0.62)";
+  ctx.textAlign = "center";
+  ctx.fillText(cap.text, W / 2, H - 28);
+  ctx.restore();
+}
+
+// ===== ACT 1 OVERLAY: Clean Open Sky Margin (ZERO overlap, ZERO UI pills, Arrival from Oversize!) =====
+function drawAct1Overlay(t, lt, dur) {
+  const heroIn = EASE.snapSettle(prog(lt, 0.08, 0.72));
+  const subIn = EASE.softLand(prog(lt, 0.65, 1.3));
+  const exitP = EASE.accelExit(prog(lt, dur - 0.34, dur));
+
+  ctx.save();
+  ctx.translate(-exitP * 320, 0);
+
+  // Oversize arrival for "$0" spent ONCE in clean open left third (x=76..420, sculpture is x>540!)
+  ctx.save();
+  ctx.translate(76, 258);
+  const sc = lerp(2.15, 1.0, heroIn);
+  ctx.scale(sc, sc);
+  ctx.fillStyle = "#14161C";
+  ctx.font = "900 178px 'Inter Display', 'Inter', sans-serif";
+  ctx.fillText("$0", 0, 0);
+  ctx.restore();
+
+  // Unmasked sentence-case companion phrase (zero kicker, zero pills!)
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(76, 286, 420, 140);
+  ctx.clip();
+  ctx.fillStyle = "#14161C";
+  ctx.font = "700 38px 'Inter Display', 'Inter', sans-serif";
+  ctx.fillText("Lit 3D cinema.", 78, 336 + (1 - subIn) * 60);
+  ctx.fillStyle = "#E11D48";
+  ctx.font = "600 32px 'Inter Display', 'Inter', sans-serif";
+  ctx.fillText("Pure Three.js code.", 78, 384 + (1 - subIn) * 76);
+  ctx.restore();
+  ctx.restore();
+
+  // Fibrous paper-tear wipe launching into Act 2 right at the cut!
+  if (lt > dur - 0.32) {
+    const wp = EASE.whip(prog(lt, dur - 0.32, dur));
+    const edgeX = lerp(W + 60, -40, wp);
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(W + 80, 0);
+    ctx.lineTo(W + 80, H);
+    for (let y = H; y >= 0; y -= 24) {
+      const jag = Math.sin(y * 0.08) * 16 + Math.cos(y * 0.19) * 9;
+      ctx.lineTo(edgeX + jag, y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = "#FCF5E4";
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+// ===== ACT 2: VOX EDITORIAL — Macro Camera Push on Real Newsprint Data (NO boxed 4-card deck!) =====
+function drawVoxWorld(t, lt, dur) {
+  const push = EASE.softLand(prog(lt, 0.35, dur - 0.5));
+  const exitIris = EASE.crashOut(prog(lt, dur - 0.34, dur));
+
+  ctx.save();
+  // Continuous camera push across the archival newsprint sheet
+  const z = lerp(1.0, 1.14, push);
+  ctx.translate(W * 0.5, H * 0.5);
+  ctx.scale(z, z);
+  ctx.translate(-W * 0.5 - push * 35, -H * 0.5 + push * 14);
+  ctx.drawImage(voxPlate, 0, 0);
+
+  // Signature Vox yellow highlighter sweep (starts already moving on cut!)
+  const hiP = EASE.snapSettle(prog(lt, -0.05, 0.65));
+  ctx.fillStyle = "#F5C518";
+  ctx.fillRect(88, 122, 690 * hiP, 94);
+
+  ctx.fillStyle = "#141413";
+  ctx.font = "900 84px 'Inter Display', 'Inter', sans-serif";
+  ctx.fillText("100+ styles.", 100, 198);
+
+  // One full-width editorial comparison chart directly on the newsprint (NO boxed cards!)
+  const bars = [
+    { name: "Agency Motion Studio", cost: "$450+", pct: 0.96, col: "#141413" },
+    { name: "Per-Second AI Video APIs", cost: "$18.50", pct: 0.42, col: "#57534E" },
+    { name: "Explainer-Video Code", cost: "$0.00", pct: 0.04, col: "#F5C518" },
+  ];
+
+  bars.forEach((b, i) => {
+    const bp = EASE.snapSettle(prog(lt, 0.45 + i * 0.55, 1.35 + i * 0.55));
+    const y = 286 + i * 116;
+    ctx.fillStyle = "#141413";
+    ctx.font = "700 24px 'Inter', sans-serif";
+    ctx.fillText(b.name, 94, y);
+
+    ctx.font = "900 32px 'JetBrains Mono', monospace";
+    ctx.textAlign = "right";
+    ctx.fillStyle = i === 2 ? "#D97706" : "#141413";
+    ctx.fillText(b.cost, W - 94, y);
+    ctx.textAlign = "left";
+
+    // Hairline rule + thick editorial ink bar
+    const maxW = W - 188;
+    ctx.fillStyle = "rgba(20,20,19,0.1)";
+    ctx.fillRect(94, y + 18, maxW, 38);
+    ctx.fillStyle = b.col;
+    ctx.fillRect(94, y + 18, Math.max(18, maxW * b.pct * bp), 38);
+    ctx.strokeStyle = "#141413";
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(94, y + 18, Math.max(18, maxW * b.pct * bp), 38);
+  });
+  ctx.restore();
+
+  // Physical iris dive into deep space (Act 2 -> Act 3 handoff!)
+  if (exitIris > 0.005) {
+    ctx.save();
+    ctx.fillStyle = "#080D24";
+    ctx.beginPath();
+    ctx.arc(W * 0.62, H * 0.5, exitIris * W * 1.05, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+// ===== ACT 3: KURZGESAGT COSMOS — Full-Bleed Cinema Diorama (ZERO HUD/Deck Cards!) =====
+function drawKurzgesagtWorld(t, lt, dur) {
+  const enterZoom = EASE.whip(prog(lt, 0.0, 0.55));
+  const exitWhip = EASE.crashOut(prog(lt, dur - 0.32, dur));
+
+  // Rich layered cosmic backdrop
+  const g = ctx.createRadialGradient(W * 0.56, H * 0.5, 40, W * 0.56, H * 0.5, 780);
+  g.addColorStop(0, "#232F6D");
+  g.addColorStop(0.5, "#111942");
+  g.addColorStop(1, "#06091B");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  // Parallax twinkling flat-vector stars
+  for (let i = 0; i < 48; i++) {
+    const sx = (((i * 211.7) + lt * (i % 3 === 0 ? 12 : 5)) % (W + 40)) - 20;
+    const sy = ((i * 127.3) % (H - 80)) + 30;
+    const tw = 0.45 + 0.55 * Math.abs(Math.sin(lt * 2.4 + i));
+    ctx.fillStyle = i % 6 === 0 ? "#FDE047" : i % 4 === 0 ? "#5EEAD4" : "#E0F2FE";
+    ctx.beginPath();
+    ctx.arc(sx, sy, (i % 4 === 0 ? 4.2 : 2.1) * tw, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Hero Ringed Planet fills center-right of cinema frame with dramatic scale arrival!
+  const px = W * 0.64 - exitWhip * W * 0.9;
+  const py = H * 0.5;
+  const sc = lerp(1.38, 1.04 + lt * 0.012, enterZoom);
+
+  ctx.save();
+  ctx.translate(px, py);
+  ctx.scale(sc, sc);
+
+  // Back teal orbital ring
+  ctx.strokeStyle = "#38BDF8";
+  ctx.lineWidth = 22;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 290, 72, -0.2, Math.PI, Math.PI * 2);
+  ctx.stroke();
+
+  // Concentric flat atmospheric aura bands (Kurzgesagt signature)
+  ctx.fillStyle = "rgba(56,189,248,0.12)";
+  ctx.beginPath(); ctx.arc(0, 0, 212, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "rgba(251,113,133,0.16)";
+  ctx.beginPath(); ctx.arc(0, 0, 178, 0, Math.PI * 2); ctx.fill();
+
+  // Coral gas giant with drifting flat cloud bands & hard crescent terminator
+  ctx.save();
+  ctx.beginPath(); ctx.arc(0, 0, 152, 0, Math.PI * 2); ctx.clip();
+  ctx.fillStyle = "#FB7185";
+  ctx.fillRect(-165, -165, 330, 330);
+  const drift = (lt * 26) % 120;
+  ctx.fillStyle = "#FDBA74";
+  ctx.beginPath(); ctx.roundRect(-180 + drift * 0.4, -92, 260, 30, 15); ctx.fill();
+  ctx.fillStyle = "#F59E0B";
+  ctx.beginPath(); ctx.roundRect(-140 - drift * 0.3, -24, 300, 38, 19); ctx.fill();
+  ctx.fillStyle = "#E11D48";
+  ctx.beginPath(); ctx.roundRect(-170 + drift * 0.5, 50, 280, 34, 17); ctx.fill();
+  ctx.fillStyle = "rgba(10,14,44,0.38)";
+  ctx.beginPath(); ctx.arc(54, 30, 152, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // Front golden orbital ring
+  ctx.strokeStyle = "#FDE047";
+  ctx.lineWidth = 22;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 290, 72, -0.2, 0, Math.PI);
+  ctx.stroke();
+
+  // Orbiting teal moon + dotted trajectory trail
+  const ma = lt * 1.1;
+  const mx = Math.cos(ma) * 310;
+  const my = Math.sin(ma) * 112;
+  ctx.fillStyle = "#2DD4BF";
+  ctx.beginPath(); ctx.arc(mx, my, 28, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#0F766E";
+  ctx.beginPath(); ctx.arc(mx + 8, my + 5, 8, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // Minimal two-word kinetic statement in deep space void (zero card, zero kicker!)
+  const tIn = EASE.softLand(prog(lt, 0.35, 1.05));
+  ctx.save();
+  ctx.translate(-exitWhip * W * 0.9, 0);
+  ctx.beginPath();
+  ctx.rect(72, 240, 380, 210);
+  ctx.clip();
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = "900 72px 'Inter Display', sans-serif";
+  ctx.fillText("Cosmic", 76, 318 + (1 - tIn) * 80);
+  ctx.fillStyle = "#FDE047";
+  ctx.fillText("by code.", 76, 396 + (1 - tIn) * 96);
+  ctx.restore();
+}
+
+// ===== ACT 4: 3BLUE1BROWN VECTOR MATH — Pure Blackboard + Macro Camera Push (NO boxed header!) =====
+function drawManimWorld(t, lt, dur) {
+  const enterW = EASE.whip(prog(lt, 0.0, 0.4));
+  const exitW = EASE.crashOut(prog(lt, dur - 0.34, dur));
+  const camZ = lerp(1.0, 1.15, EASE.glide(prog(lt, 0.3, dur - 0.5)));
+
+  ctx.fillStyle = "#090E18";
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.save();
+  ctx.translate(W / 2 + lerp(W * 0.45, 0, enterW), H / 2);
+  ctx.scale(camZ * lerp(1, 1.35, exitW), camZ * lerp(1, 1.35, exitW));
+  ctx.translate(-W / 2, -H / 2);
+
+  // Subtle coordinate plane
+  ctx.strokeStyle = "rgba(56,189,248,0.1)";
+  ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 64) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+  for (let y = 0; y < H; y += 64) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+
+  // Animated curl vector field filling the entire cinema frame
+  for (let c = 0; c < 17; c++) {
+    for (let r = 0; r < 10; r++) {
+      const gx = 64 + c * 72;
+      const gy = 64 + r * 66;
+      const nx = (gx - W / 2) / 250;
+      const ny = (gy - H / 2) / 250;
+      const vx = Math.sin(ny * 2.3 + lt * 1.15);
+      const vy = Math.cos(nx * 2.3 - lt * 0.95);
+      const mag = Math.hypot(vx, vy);
+      const ang = Math.atan2(vy, vx);
+      const len = 18 + mag * 15;
+
+      ctx.save();
+      ctx.translate(gx, gy);
+      ctx.rotate(ang);
+      ctx.strokeStyle = mag > 1.05 ? "rgba(250,204,21,0.58)" : "rgba(56,189,248,0.44)";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(-len / 2, 0); ctx.lineTo(len / 2, 0); ctx.stroke();
+      ctx.fillStyle = ctx.strokeStyle;
+      ctx.beginPath();
+      ctx.moveTo(len / 2 + 5, 0);
+      ctx.lineTo(len / 2 - 4, -4);
+      ctx.lineTo(len / 2 - 4, 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // Glowing harmonic wave drawn with snapSettle physics
+  const drawLen = EASE.snapSettle(prog(lt, 0.05, 1.85));
+  ctx.save();
+  ctx.strokeStyle = "#FACC15";
+  ctx.lineWidth = 5.5;
+  ctx.shadowColor = "rgba(250,204,21,0.75)";
+  ctx.shadowBlur = 22;
+  ctx.beginPath();
+  const maxX = 96 + (W - 192) * drawLen;
+  for (let x = 96; x <= maxX; x += 5) {
+    const u = (x - 96) / (W - 192);
+    const y = H * 0.54 + Math.sin(u * Math.PI * 4 - lt * 2.8) * 112 * Math.sin(u * Math.PI);
+    if (x === 96) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  ctx.restore();
+
+  // Floating pure equation on the blackboard (no card chrome!)
+  ctx.fillStyle = "#F8FAFC";
+  ctx.font = "700 44px 'IBM Plex Serif', Georgia, serif";
+  ctx.fillText("ψ(x, t) = A sin(kx − ωt)", 96, 152);
+  ctx.restore();
+
+  // Golden daylight flash cut into Act 5 gallery!
+  if (exitW > 0.45) {
+    const fl = prog(exitW, 0.45, 1.0);
+    ctx.fillStyle = `rgba(245, 240, 230, ${fl})`;
+    ctx.fillRect(0, 0, W, H);
+  }
+}
+
+// ===== ACT 5 OVERLAY: Quiet Architectural Resolve (Gate G3: <= 1.1s end hold, NO web-footer!) =====
+function drawAct5Overlay(t, lt, dur) {
+  const moveEnd = Math.max(1.2, dur - 1.1);
+  const arrive = EASE.softLand(prog(lt, 0.05, 0.85));
+  const settle = EASE.glide(prog(lt, 0.4, moveEnd));
+
+  ctx.save();
+  // Clean left open margin — ZERO overlap with the golden-hour 3D sculpture!
+  ctx.beginPath();
+  ctx.rect(72, 200, 440, 260);
+  ctx.clip();
+
+  ctx.fillStyle = "#14161C";
+  ctx.font = "800 64px 'Inter Display', 'Inter', sans-serif";
+  ctx.fillText("Explainer", 76, 276 + (1 - arrive) * 70);
+  ctx.fillText("Video.", 76, 344 + (1 - arrive) * 86);
+
+  // Subtle signature bar that finishes right at moveEnd (1.1s clean end hold!)
+  ctx.fillStyle = "#E11D48";
+  ctx.fillRect(76, 372, 160 * settle, 4);
+
+  ctx.fillStyle = "#5A5E6B";
+  ctx.font = "500 20px 'IBM Plex Sans', sans-serif";
+  ctx.fillText("doorlessai × motionmaxxing", 76, 412 + (1 - arrive) * 32);
+  ctx.restore();
+}
+
+function renderFrame(t) {
+  t = clamp(t, 0, DURATION);
+  let idx = SEGMENTS.findIndex((s) => t >= s.start && t < s.end);
+  if (idx === -1) idx = SEGMENTS.length - 1;
+  const seg = SEGMENTS[idx];
+  const lt = Math.max(0, t - seg.start);
+  const dur = Math.max(0.5, seg.end - seg.start);
+
+  ctx.clearRect(0, 0, W, H);
+
+  if (idx === 0 || idx === 4) {
+    glCanvas.style.opacity = "1";
+    update3D(lt, dur, idx === 4);
+    if (idx === 0) drawAct1Overlay(t, lt, dur);
+    else drawAct5Overlay(t, lt, dur);
+    drawGrain(t);
+    drawQuietSubtitle(t, false);
+  } else {
+    glCanvas.style.opacity = "0";
+    if (idx === 1) drawVoxWorld(t, lt, dur);
+    else if (idx === 2) drawKurzgesagtWorld(t, lt, dur);
+    else drawManimWorld(t, lt, dur);
+    drawGrain(t);
+    drawQuietSubtitle(t, idx !== 1);
+  }
+}
+
+window.__seek = renderFrame;
+
+fetch("./output/timeline.json")
+  .then((r) => r.json())
+  .then((tl) => {
+    SEGMENTS = tl.segments;
+    CAPTIONS = tl.captions;
+    DURATION = tl.duration;
+    window.DURATION = DURATION;
+    renderFrame(0);
+    window.READY = true;
+  });
+</script>
+</body>
+</html>
