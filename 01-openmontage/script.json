@@ -1,0 +1,40 @@
+{
+  "title": "OpenMontage — Agent-Orchestrated Video Production",
+  "skill": "OpenMontageInc/OpenMontage",
+  "voice": "am_michael",
+  "speed": 1.04,
+  "lead_in": 0.45,
+  "tail_out": 1.2,
+  "segments": [
+    {
+      "id": "hook",
+      "title": "Plain Prompt to Production",
+      "text": "What if a single plain-language prompt could direct an entire video production studio from script to final master? That is the core breakthrough behind OpenMontage.",
+      "pause_after": 0.35
+    },
+    {
+      "id": "pipeline",
+      "title": "Agent as Control Plane",
+      "text": "Instead of brittle scripts, your coding agent becomes the executive producer—reading YAML pipeline manifests, executing specialized stage directors, and saving validated JSON checkpoints at every gate.",
+      "pause_after": 0.35
+    },
+    {
+      "id": "registry",
+      "title": "181 Tools & Cost Governance",
+      "text": "Under the hood, an auto-discovered registry connects one hundred eighty-one modular tools across video, graphics, 3D worlds, and voiceover—all governed by strict budget tracking before a single asset renders.",
+      "pause_after": 0.35
+    },
+    {
+      "id": "backlot",
+      "title": "Multi-Track Backlot Assembly",
+      "text": "In the living Backlot timeline, motion scenes, neural Kokoro narration, procedural sound effects, and frame-locked captions snap together for automated self-review and reproducible delivery.",
+      "pause_after": 0.35
+    },
+    {
+      "id": "payoff",
+      "title": "Reproducible Cinema",
+      "text": "OpenMontage turns AI agents into full-stack creative directors—transparent, editable, and ready for production.",
+      "pause_after": 0.2
+    }
+  ]
+}

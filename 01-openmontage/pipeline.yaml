@@ -1,0 +1,34 @@
+name: openmontage-showcase
+version: "2.0"
+source_skill: "https://github.com/OpenMontageInc/OpenMontage"
+description: >
+  Showcase production built following OpenMontage's agent-orchestrated YAML pipeline,
+  stage-director architecture, JSON checkpointing, and local Kokoro TTS narration.
+category: generated
+default_checkpoint_policy: guided
+playbook: clean-professional
+
+orchestration:
+  mode: executive-producer
+  budget_default_usd: 0.00
+  tts_provider: kokoro-onnx
+  tts_voice: am_michael
+  render_profile: youtube_720p_30fps
+
+stages:
+  - id: script
+    director: pipelines/explainer/script-director
+    artifact: script.json
+  - id: voiceover
+    director: meta/voice-performance-director
+    tool: kokoro-onnx
+    artifact: output/voiceover.wav
+  - id: compose
+    director: pipelines/explainer/compose-director
+    artifact: index.html
+  - id: master
+    director: pipelines/explainer/edit-director
+    artifact: output/openmontage_showcase.mp4
+  - id: review
+    director: meta/reviewer
+    artifact: output/screenshot.png

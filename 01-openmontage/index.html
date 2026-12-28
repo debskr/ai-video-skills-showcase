@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>OpenMontage — Agent-Orchestrated Video Production</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1280px;
+    height: 720px;
+    overflow: hidden;
+    background: #080B11;
+    font-family: 'Inter', 'IBM Plex Sans', sans-serif;
+    color: #F8FAFC;
+    -webkit-font-smoothing: antialiased;
+  }
+  canvas { display: block; width: 1280px; height: 720px; }
+</style>
+</head>
+<body>
+<canvas id="stage" width="1280" height="720"></canvas>
+<script>
+(() => {
+  const canvas = document.getElementById("stage");
+  const ctx = canvas.getContext("2d");
+  const W = 1280, H = 720;
+
+  let TIMELINE = null;
+  let SEGMENTS = [];
+  let CAPTIONS = [];
+  let DURATION = 35;
+
+  // Deterministic math helpers
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+  const easeOutExpo = (t) => (t >= 1 ? 1 : t <= 0 ? 0 : 1 - Math.pow(2, -10 * t));
+  const easeInOutCubic = (t) => {
+    t = clamp(t, 0, 1);
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  };
+  const springOut = (t) => {
+    t = clamp(t, 0, 1);
+    if (t === 0 || t === 1) return t;
+    return 1 - Math.exp(-7 * t) * Math.cos(11 * t);
+  };
+  const prog = (t, s, e) => clamp((t - s) / Math.max(0.001, e - s), 0, 1);
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+  }
+
+  function drawBackdrop(t, accentColor, actIdx) {
+    // Deep studio gradient
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, "#070A10");
+    g.addColorStop(0.55, "#0D1320");
+    g.addColorStop(1, "#090D16");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle moving atmospheric glow
+    const gx = W * (0.28 + 0.44 * (0.5 + 0.5 * Math.sin(t * 0.25 + actIdx)));
+    const gy = H * (0.3 + 0.25 * Math.cos(t * 0.2 + actIdx));
+    const rg = ctx.createRadialGradient(gx, gy, 20, gx, gy, 560);
+    rg.addColorStop(0, accentColor + "26");
+    rg.addColorStop(0.55, accentColor + "0A");
+    rg.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = rg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Precision drafting grid
+    ctx.save();
+    ctx.strokeStyle = "rgba(148,163,184,0.06)";
+    ctx.lineWidth = 1;
+    const step = 64;
+    const ox = (t * 8) % step;
+    for (let x = -ox; x < W; x += step) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    }
+    for (let y = 0; y < H; y += step) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawTopChrome(t, seg) {
+    ctx.save();
+    // Subtle header bar
+    ctx.fillStyle = "rgba(15,23,42,0.55)";
+    ctx.fillRect(0, 0, W, 54);
+    ctx.strokeStyle = "rgba(148,163,184,0.16)";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, 54); ctx.lineTo(W, 54); ctx.stroke();
+
+    // Brand badge
+    ctx.fillStyle = "#F59E0B";
+    roundRect(36, 17, 20, 20, 5);
+    ctx.fill();
+    ctx.fillStyle = "#080B11";
+    ctx.beginPath();
+    ctx.moveTo(43, 22); ctx.lineTo(52, 27); ctx.lineTo(43, 32); ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#F8FAFC";
+    ctx.font = "700 15px 'Inter', sans-serif";
+    ctx.fillText("OPENMONTAGE", 66, 32);
+
+    ctx.fillStyle = "#64748B";
+    ctx.font = "500 13px 'JetBrains Mono', monospace";
+    ctx.fillText("AGENT-ORCHESTRATED STUDIO", 204, 32);
+
+    // Right act pill + timecode
+    const actLabel = `ACT 0${seg.act} · ${seg.title.toUpperCase()}`;
+    ctx.font = "600 12px 'JetBrains Mono', monospace";
+    const tw = ctx.measureText(actLabel).width;
+    ctx.fillStyle = "rgba(245,158,11,0.12)";
+    ctx.strokeStyle = "rgba(245,158,11,0.38)";
+    roundRect(W - tw - 170, 14, tw + 26, 26, 13);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#FBBF24";
+    ctx.fillText(actLabel, W - tw - 157, 31);
+
+    const mins = String(Math.floor(t / 60)).padStart(2, "0");
+    const secs = String(Math.floor(t % 60)).padStart(2, "0");
+    const fr = String(Math.floor((t % 1) * 30)).padStart(2, "0");
+    ctx.fillStyle = "#94A3B8";
+    ctx.font = "600 13px 'JetBrains Mono', monospace";
+    ctx.fillText(`${mins}:${secs}:${fr}`, W - 120, 32);
+    ctx.restore();
+  }
+
+  function drawCaptions(t) {
+    const cap = CAPTIONS.find((c) => t >= c.start - 0.05 && t <= c.end + 0.12);
+    if (!cap) return;
+    ctx.save();
+    ctx.font = "600 20px 'Inter', sans-serif";
+    const text = cap.text;
+    const tw = ctx.measureText(text).width;
+    const padX = 28;
+    const boxW = Math.min(W - 120, tw + padX * 2);
+    const bx = (W - boxW) / 2;
+    const by = H - 64;
+
+    ctx.fillStyle = "rgba(8,11,17,0.82)";
+    ctx.strokeStyle = "rgba(148,163,184,0.22)";
+    ctx.lineWidth = 1;
+    roundRect(bx, by, boxW, 42, 10);
+    ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = "#F8FAFC";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, W / 2, by + 21);
+    ctx.restore();
+  }
+
+  function drawProgressBar(t) {
+    const p = clamp(t / DURATION, 0, 1);
+    ctx.fillStyle = "rgba(148,163,184,0.18)";
+    ctx.fillRect(0, H - 4, W, 4);
+    const g = ctx.createLinearGradient(0, 0, W * p, 0);
+    g.addColorStop(0, "#F59E0B");
+    g.addColorStop(1, "#38BDF8");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, H - 4, W * p, 4);
+  }
+
+  // ACT 1: Plain Prompt -> Production Manifest
+  function drawAct1(lt, dur) {
+    const e1 = easeOutCubic(prog(lt, 0.0, 0.8));
+    const e2 = easeOutCubic(prog(lt, 1.4, 2.5));
+    const e3 = easeOutCubic(prog(lt, 3.0, 4.2));
+
+    // Left hero title
+    ctx.save();
+    ctx.globalAlpha = e1;
+    ctx.translate(0, (1 - e1) * 28);
+    ctx.fillStyle = "#F59E0B";
+    ctx.font = "700 14px 'JetBrains Mono', monospace";
+    ctx.fillText("OPEN-SOURCE AGENTIC VIDEO PRODUCTION", 72, 148);
+
+    ctx.fillStyle = "#F8FAFC";
+    ctx.font = "800 58px 'Inter Display', 'Inter', sans-serif";
+    ctx.fillText("Plain Language", 72, 218);
+    ctx.fillStyle = "#38BDF8";
+    ctx.fillText("to Full Production.", 72, 286);
+
+    ctx.fillStyle = "#94A3B8";
+    ctx.font = "400 20px 'Inter', sans-serif";
+    ctx.fillText("Scripting, animation, neural Kokoro voiceovers,", 72, 336);
+    ctx.fillText("editing, and final render — orchestrated by your agent.", 72, 366);
+    ctx.restore();
+
+    // Animated prompt input bar
+    ctx.save();
+    const promptAlpha = easeOutCubic(prog(lt, 0.5, 1.2));
+    ctx.globalAlpha = promptAlpha;
+    const px = 72, py = 415, pw = 560, ph = 86;
+    ctx.fillStyle = "rgba(15,23,42,0.9)";
+    ctx.strokeStyle = "#F59E0B";
+    ctx.lineWidth = 2;
+    roundRect(px, py, pw, ph, 14);
+    ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = "#F59E0B";
+    ctx.font = "700 12px 'JetBrains Mono', monospace";
+    ctx.fillText("PROMPT INPUT", px + 20, py + 26);
+
+    const fullPrompt = '"Produce a studio explainer with Kokoro voiceover"';
+    const chars = Math.floor(fullPrompt.length * easeOutCubic(prog(lt, 0.8, 3.2)));
+    const shown = fullPrompt.slice(0, chars);
+    const blink = Math.floor(lt * 3) % 2 === 0 ? "▌" : "";
+    ctx.fillStyle = "#F8FAFC";
+    ctx.font = "500 18px 'JetBrains Mono', monospace";
+    ctx.fillText(shown + (chars < fullPrompt.length ? blink : ""), px + 20, py + 58);
+    ctx.restore();
+
+    // Right side: Exploding YAML Pipeline Manifest Card
+    ctx.save();
+    ctx.globalAlpha = e2;
+    ctx.translate((1 - e2) * 50, 0);
+    const cx = 690, cy = 115, cw = 520, ch = 465;
+    ctx.fillStyle = "rgba(15,23,42,0.88)";
+    ctx.strokeStyle = "rgba(56,189,248,0.4)";
+    ctx.lineWidth = 1.5;
+    roundRect(cx, cy, cw, ch, 18);
+    ctx.fill(); ctx.stroke();
+
+    // Window dots
+    ["#EF4444", "#F59E0B", "#10B981"].forEach((c, i) => {
+      ctx.fillStyle = c;
+      ctx.beginPath(); ctx.arc(cx + 26 + i * 18, cy + 26, 5.5, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.fillStyle = "#94A3B8";
+    ctx.font = "600 13px 'JetBrains Mono', monospace";
+    ctx.fillText("pipeline_defs/animated-explainer.yaml", cx + 92, cy + 31);
+
+    ctx.strokeStyle = "rgba(148,163,184,0.16)";
+    ctx.beginPath(); ctx.moveTo(cx, cy + 50); ctx.lineTo(cx + cw, cy + 50); ctx.stroke();
+
+    const yamlLines = [
+      ["name:", " animated-explainer", "#38BDF8", "#F8FAFC"],
+      ["version:", ' "2.0"', "#38BDF8", "#FBBF24"],
+      ["mode:", " executive-producer", "#38BDF8", "#34D399"],
+      ["checkpoint_policy:", " guided", "#38BDF8", "#F8FAFC"],
+      ["budget_default_usd:", " 0.00 (local)", "#38BDF8", "#34D399"],
+      ["tts_provider:", " kokoro-onnx (am_michael)", "#38BDF8", "#FBBF24"],
+      ["required_skills:", "", "#38BDF8", "#F8FAFC"],
+      ["  - pipelines/explainer/script-director", "", "#94A3B8", ""],
+      ["  - pipelines/explainer/scene-director", "", "#94A3B8", ""],
+      ["  - pipelines/explainer/compose-director", "", "#94A3B8", ""],
+      ["  - meta/checkpoint-protocol", "", "#34D399", ""],
+      ["  - meta/reviewer", "", "#34D399", ""],
+    ];
+
+    yamlLines.forEach((line, idx) => {
+      const lp = easeOutCubic(prog(lt, 1.6 + idx * 0.16, 2.0 + idx * 0.16));
+      ctx.save();
+      ctx.globalAlpha = lp;
+      ctx.font = "500 15.5px 'JetBrains Mono', monospace";
+      const y = cy + 88 + idx * 29;
+      ctx.fillStyle = line[2];
+      ctx.fillText(line[0], cx + 28, y);
+      if (line[1]) {
+        const kw = ctx.measureText(line[0]).width;
+        ctx.fillStyle = line[3];
+        ctx.fillText(line[1], cx + 28 + kw, y);
+      }
+      ctx.restore();
+    });
+
+    // Animated badge at bottom of card
+    ctx.save();
+    ctx.globalAlpha = e3;
+    ctx.fillStyle = "rgba(52,211,153,0.14)";
+    ctx.strokeStyle = "rgba(52,211,153,0.45)";
+    roundRect(cx + 28, cy + ch - 58, cw - 56, 36, 8);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#34D399";
+    ctx.font = "700 13px 'JetBrains Mono', monospace";
+    ctx.fillText("✓ MANIFEST VALIDATED · READY FOR EXECUTIVE PRODUCER", cx + 44, cy + ch - 35);
+    ctx.restore();
+    ctx.restore();
+  }
+
+  // ACT 2: Agent as Control Plane (Stage Directors & JSON Checkpoints)
+  function drawAct2(lt, dur) {
+    const headerP = easeOutCubic(prog(lt, 0, 0.7));
+    ctx.save();
+    ctx.globalAlpha = headerP;
+    ctx.translate(0, (1 - headerP) * 20);
+    ctx.fillStyle = "#38BDF8";
+    ctx.font = "700 14px 'JetBrains Mono', monospace";
+    ctx.fillText("THE AGENT IS THE CONTROL PLANE", 72, 118);
+    ctx.fillStyle = "#F8FAFC";
+    ctx.font = "800 44px 'Inter Display', 'Inter', sans-serif";
+    ctx.fillText("Stage Directors & Validated JSON Checkpoints", 72, 168);
+    ctx.restore();
+
+    const stages = [
+      { id: "01", name: "Research", role: "research-director", artifact: "brief.json" },
+      { id: "02", name: "Script", role: "script-director", artifact: "script.json" },
+      { id: "03", name: "Voice", role: "voice-director", artifact: "kokoro.wav" },
+      { id: "04", name: "Scenes", role: "scene-director", artifact: "storyboard.json" },
+      { id: "05", name: "Compose", role: "compose-director", artifact: "timeline.html" },
+      { id: "06", name: "Review", role: "meta/reviewer", artifact: "qa_report.json" },
+    ];
+
+    // Two clean rows of 3 cards connected by animated flow arrows
+    const cols = 3;
+    const cardW = 340, cardH = 148, gapX = 56, gapY = 58;
+    const startX = 72, startY = 225;
+
+    // Animated signal progress across all 6 stages
+    const flowStage = prog(lt, 0.4, dur - 0.8) * stages.length;
+
+    // Draw connecting bezier rails
+    ctx.save();
+    for (let i = 0; i < stages.length - 1; i++) {
+      const r1 = Math.floor(i / cols), c1 = i % cols;
+      const r2 = Math.floor((i + 1) / cols), c2 = (i + 1) % cols;
+      const x1 = startX + c1 * (cardW + gapX) + cardW;
+      const y1 = startY + r1 * (cardH + gapY) + cardH / 2;
+      const x2 = startX + c2 * (cardW + gapX);
+      const y2 = startY + r2 * (cardH + gapY) + cardH / 2;
+      const active = flowStage > i + 0.6;
+
+      ctx.strokeStyle = active ? "#38BDF8" : "rgba(148,163,184,0.22)";
+      ctx.lineWidth = active ? 3 : 2;
+      ctx.beginPath();
+      if (r1 === r2) {
+        ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+      } else {
+        // Wrap from row 0 col 2 down to row 1 col 0
+        const midY = startY + cardH + gapY / 2;
+        ctx.moveTo(startX + 2 * (cardW + gapX) + cardW / 2, startY + cardH);
+        ctx.lineTo(startX + 2 * (cardW + gapX) + cardW / 2, midY);
+        ctx.lineTo(startX + cardW / 2, midY);
+        ctx.lineTo(startX + cardW / 2, startY + cardH + gapY);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    stages.forEach((st, i) => {
+      const r = Math.floor(i / cols), c = i % cols;
+      const x = startX + c * (cardW + gapX);
+      const y = startY + r * (cardH + gapY);
+      const appear = springOut(prog(lt, 0.25 + i * 0.22, 1.05 + i * 0.22));
+      const done = flowStage >= i + 0.85;
+      const running = !done && flowStage >= i;
+
+      ctx.save();
+      ctx.globalAlpha = clamp(appear, 0, 1);
+      ctx.translate(x + cardW / 2, y + cardH / 2);
+      const sc = lerp(0.92, 1, appear);
+      ctx.scale(sc, sc);
+      ctx.translate(-cardW / 2, -cardH / 2);
+
+      ctx.fillStyle = done ? "rgba(16,185,129,0.09)" : running ? "rgba(56,189,248,0.12)" : "rgba(15,23,42,0.88)";
+      ctx.strokeStyle = done ? "#34D399" : running ? "#38BDF8" : "rgba(148,163,184,0.24)";
+      ctx.lineWidth = done || running ? 2 : 1.2;
+      roundRect(0, 0, cardW, cardH, 16);
+      ctx.fill(); ctx.stroke();
+
+      // Stage number + status pill
+      ctx.fillStyle = done ? "#34D399" : "#F59E0B";
+      ctx.font = "700 13px 'JetBrains Mono', monospace";
+      ctx.fillText(`STAGE ${st.id}`, 22, 32);
+
+      const badge = done ? "✓ CHECKPOINT" : running ? "● RUNNING" : "QUEUED";
+      ctx.fillStyle = done ? "rgba(52,211,153,0.18)" : running ? "rgba(56,189,248,0.18)" : "rgba(148,163,184,0.12)";
+      roundRect(cardW - 134, 15, 114, 24, 12);
+      ctx.fill();
+      ctx.fillStyle = done ? "#34D399" : running ? "#38BDF8" : "#94A3B8";
+      ctx.font = "700 11px 'JetBrains Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(badge, cardW - 77, 31);
+      ctx.textAlign = "left";
+
+      ctx.fillStyle = "#F8FAFC";
+      ctx.font = "800 26px 'Inter', sans-serif";
+      ctx.fillText(st.name, 22, 74);
+
+      ctx.fillStyle = "#94A3B8";
+      ctx.font = "500 13.5px 'JetBrains Mono', monospace";
+      ctx.fillText(`skill: ${st.role}`, 22, 104);
+
+      ctx.fillStyle = "#CBD5E1";
+      ctx.font = "500 13px 'JetBrains Mono', monospace";
+      ctx.fillText(`artifact → ${st.artifact}`, 22, 128);
+      ctx.restore();
+    });
+  }
+
+  // ACT 3: 181 Auto-Discovered Tools & Budget Governance
+  function drawAct3(lt, dur) {
+    const pHead = easeOutCubic(prog(lt, 0, 0.7));
+    ctx.save();
+    ctx.globalAlpha = pHead;
+    ctx.fillStyle = "#F59E0B";
+    ctx.font = "700 14px 'JetBrains Mono', monospace";
+    ctx.fillText("AUTO-DISCOVERED TOOL REGISTRY", 72, 116);
+    ctx.fillStyle = "#F8FAFC";
+    ctx.font = "800 44px 'Inter Display', 'Inter', sans-serif";
+    ctx.fillText("Modular Power with Cost Governance", 72, 166);
+    ctx.restore();
+
+    // Left hero number card: 181
+    const countP = easeOutExpo(prog(lt, 0.3, 2.2));
+    const countVal = Math.round(181 * countP);
+
+    ctx.save();
+    const lx = 72, ly = 210, lw = 370, lh = 390;
+    ctx.fillStyle = "rgba(15,23,42,0.88)";
+    ctx.strokeStyle = "rgba(245,158,11,0.42)";
+    ctx.lineWidth = 1.6;
+    roundRect(lx, ly, lw, lh, 20);
+    ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = "#F59E0B";
+    ctx.font = "900 128px 'Inter Display', 'Inter', sans-serif";
+    ctx.fillText(String(countVal), lx + 34, ly + 152);
+
+    ctx.fillStyle = "#F8FAFC";
+    ctx.font = "700 22px 'Inter', sans-serif";
+    ctx.fillText("Auto-Discovered", lx + 36, ly + 198);
+    ctx.fillText("Python Tool Modules", lx + 36, ly + 228);
+
+    // Budget ledger pill inside left card
+    const bP = easeOutCubic(prog(lt, 2.8, 3.8));
+    ctx.globalAlpha = bP;
+    ctx.fillStyle = "rgba(52,211,153,0.12)";
+    ctx.strokeStyle = "rgba(52,211,153,0.45)";
+    roundRect(lx + 28, ly + 262, lw - 56, 100, 14);
+    ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = "#34D399";
+    ctx.font = "700 12px 'JetBrains Mono', monospace";
+    ctx.fillText("BUDGET GOVERNANCE LEDGER", lx + 44, ly + 288);
+    ctx.fillStyle = "#F8FAFC";
+    ctx.font = "600 15px 'JetBrains Mono', monospace";
+    ctx.fillText("Estimate → Reserve → Reconcile", lx + 44, ly + 314);
+    ctx.fillStyle = "#34D399";
+    ctx.font = "800 22px 'JetBrains Mono', monospace";
+    ctx.fillText("$0.00  LOCAL KOKORO + CODE", lx + 44, ly + 346);
+    ctx.restore();
+
+    // Right: Animated horizontal bar breakdown of tool categories
+    const cats = [
+      { label: "Video Gen & Composition (Remotion / FFmpeg)", count: 33, max: 35, color: "#38BDF8" },
+      { label: "Image Generation & Style Engines", count: 29, max: 35, color: "#818CF8" },
+      { label: "TTS & Audio Mastering (Kokoro · 18 Providers)", count: 24, max: 35, color: "#F59E0B" },
+      { label: "Free Stock Archives & Corpus Retrieval", count: 17, max: 35, color: "#34D399" },
+      { label: "3D Worlds, Character Rigs & Subtitles", count: 22, max: 35, color: "#FB7185" },
+    ];
+
+    const rx = 478, ry = 210, rw = 730, rh = 390;
+    ctx.save();
+    ctx.fillStyle = "rgba(15,23,42,0.82)";
+    ctx.strokeStyle = "rgba(148,163,184,0.22)";
+    ctx.lineWidth = 1.2;
+    roundRect(rx, ry, rw, rh, 20);
+    ctx.fill(); ctx.stroke();
+
+    cats.forEach((cat, idx) => {
+      const bp = easeOutCubic(prog(lt, 0.7 + idx * 0.35, 1.9 + idx * 0.35));
+      const y = ry + 36 + idx * 70;
+      ctx.fillStyle = "#E2E8F0";
+      ctx.font = "600 16px 'Inter', sans-serif";
+      ctx.fillText(cat.label, rx + 30, y + 14);
+
+      ctx.fillStyle = cat.color;
+      ctx.font = "700 17px 'JetBrains Mono', monospace";
+      ctx.textAlign = "right";
+      ctx.fillText(`${Math.round(cat.count * bp)} modules`, rx + rw - 30, y + 14);
+      ctx.textAlign = "left";
+
+      // Track
+      const barW = rw - 60;
+      ctx.fillStyle = "rgba(148,163,184,0.14)";
+      roundRect(rx + 30, y + 28, barW, 14, 7);
+      ctx.fill();
+
+      // Fill
+      ctx.fillStyle = cat.color;
+      roundRect(rx + 30, y + 28, Math.max(10, barW * (cat.count / cat.max) * bp), 14, 7);
+      ctx.fill();
+    });
+    ctx.restore();
+  }
+
+  // ACT 4: Living Backlot Multi-Track Timeline Assembly
+  function drawAct4(lt, dur) {
+    const pHead = easeOutCubic(prog(lt, 0, 0.7));
+    ctx.save();
+    ctx.globalAlpha = pHead;
+    ctx.fillStyle = "#34D399";
+    ctx.font = "700 14px 'JetBrains Mono', monospace";
+    ctx.fillText("LIVING BACKLOT TIMELINE", 72, 114);
+    ctx.fillStyle = "#F8FAFC";
+    ctx.font = "800 44px 'Inter Display', 'Inter', sans-serif";
+    ctx.fillText("Every Track Locked for Automated Review", 72, 162);
+    ctx.restore();
+
+    const tx = 72, ty = 198, tw = 1136, th = 408;
+    ctx.save();
+    ctx.fillStyle = "rgba(11,17,30,0.92)";
+    ctx.strokeStyle = "rgba(148,163,184,0.24)";
+    ctx.lineWidth = 1.5;
+    roundRect(tx, ty, tw, th, 18);
+    ctx.fill(); ctx.stroke();
+
+    // Ruler header
+    ctx.fillStyle = "rgba(30,41,59,0.75)";
+    roundRect(tx, ty, tw, 40, [18, 18, 0, 0]);
+    ctx.fill();
+    for (let s = 0; s <= 10; s++) {
+      const rx = tx + 210 + (s / 10) * (tw - 240);
+      ctx.strokeStyle = "rgba(148,163,184,0.28)";
+      ctx.beginPath(); ctx.moveTo(rx, ty + 24); ctx.lineTo(rx, ty + 40); ctx.stroke();
+      ctx.fillStyle = "#94A3B8";
+      ctx.font = "500 11px 'JetBrains Mono', monospace";
+      ctx.fillText(`00:${String(s * 3).padStart(2, "0")}`, rx - 14, ty + 18);
+    }
+
+    const tracks = [
+      { id: "V1", name: "MOTION SCENES", color: "#38BDF8", clips: [[0.0, 0.22, "Act 1 · Prompt"], [0.23, 0.48, "Act 2 · Directors"], [0.49, 0.74, "Act 3 · Registry"], [0.75, 0.98, "Act 4 · Master"]] },
+      { id: "V2", name: "KINETIC OVERLAYS", color: "#818CF8", clips: [[0.04, 0.20, "YAML Card"], [0.26, 0.46, "Checkpoints"], [0.51, 0.72, "181 Counter"], [0.78, 0.96, "QA Stamp"]] },
+      { id: "A1", name: "KOKORO VOICE", color: "#F59E0B", wave: true },
+      { id: "A2", name: "FOLEY + BGM", color: "#34D399", clips: [[0.0, 0.98, "Ducking Underscore (-14 LUFS) + Scene Foley"]] },
+      { id: "T1", name: "SYNC CAPTIONS", color: "#FB7185", clips: [[0.02, 0.21, "SRT #1-3"], [0.24, 0.47, "SRT #4-7"], [0.50, 0.73, "SRT #8-11"], [0.76, 0.95, "SRT #12-14"]] },
+    ];
+
+    const laneX = tx + 210;
+    const laneW = tw - 240;
+    const rowH = 66;
+
+    tracks.forEach((tr, idx) => {
+      const y = ty + 52 + idx * rowH;
+      const lp = easeOutCubic(prog(lt, 0.2 + idx * 0.22, 0.9 + idx * 0.22));
+      ctx.save();
+      ctx.globalAlpha = lp;
+
+      // Track label cell
+      ctx.fillStyle = "rgba(30,41,59,0.65)";
+      roundRect(tx + 14, y, 182, 54, 10);
+      ctx.fill();
+      ctx.fillStyle = tr.color;
+      ctx.font = "800 13px 'JetBrains Mono', monospace";
+      ctx.fillText(tr.id, tx + 28, y + 23);
+      ctx.fillStyle = "#E2E8F0";
+      ctx.font = "600 12px 'Inter', sans-serif";
+      ctx.fillText(tr.name, tx + 28, y + 42);
+
+      // Lane background
+      ctx.fillStyle = "rgba(15,23,42,0.72)";
+      roundRect(laneX, y, laneW, 54, 10);
+      ctx.fill();
+
+      if (tr.wave) {
+        // Kokoro voiceover animated waveform
+        ctx.fillStyle = "rgba(245,158,11,0.16)";
+        ctx.strokeStyle = "#F59E0B";
+        ctx.lineWidth = 1.5;
+        roundRect(laneX + 6, y + 5, laneW - 12, 44, 8);
+        ctx.fill(); ctx.stroke();
+
+        const bars = 84;
+        for (let b = 0; b < bars; b++) {
+          const bx = laneX + 18 + b * ((laneW - 36) / bars);
+          const env = 0.25 + 0.75 * Math.abs(Math.sin(b * 0.55 + 1.1) * Math.cos(b * 0.23));
+          const bh = 6 + env * 28;
+          ctx.fillStyle = "#FBBF24";
+          ctx.fillRect(bx, y + 27 - bh / 2, 4, bh);
+        }
+      } else {
+        tr.clips.forEach(([s, e, lbl]) => {
+          const cx = laneX + s * laneW;
+          const cw = (e - s) * laneW;
+          ctx.fillStyle = tr.color + "28";
+          ctx.strokeStyle = tr.color;
+          ctx.lineWidth = 1.5;
+          roundRect(cx, y + 5, cw, 44, 8);
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#F8FAFC";
+          ctx.font = "600 13px 'JetBrains Mono', monospace";
+          ctx.fillText(lbl, cx + 12, y + 31);
+        });
+      }
+      ctx.restore();
+    });
+
+    // Animated glowing playhead sweeping across timeline
+    const playP = easeInOutCubic(prog(lt, 0.3, dur - 0.3));
+    const px = laneX + playP * laneW;
+    ctx.strokeStyle = "#F59E0B";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(px, ty + 28); ctx.lineTo(px, ty + th - 12); ctx.stroke();
+    ctx.fillStyle = "#F59E0B";
+    ctx.beginPath();
+    ctx.moveTo(px - 8, ty + 24); ctx.lineTo(px + 8, ty + 24); ctx.lineTo(px, ty + 36); ctx.closePath();
+    ctx.fill();
+
+    // QA Stamp popping in near the end of Act 4
+    const stampP = springOut(prog(lt, dur * 0.62, dur * 0.62 + 0.55));
+    if (stampP > 0.01) {
+      ctx.save();
+      ctx.translate(tx + tw - 170, ty + th - 66);
+      ctx.rotate(-0.07);
+      ctx.scale(lerp(1.4, 1, stampP), lerp(1.4, 1, stampP));
+      ctx.globalAlpha = clamp(stampP, 0, 1);
+      ctx.fillStyle = "rgba(16,185,129,0.2)";
+      ctx.strokeStyle = "#34D399";
+      ctx.lineWidth = 2.5;
+      roundRect(-122, -24, 244, 48, 10);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#34D399";
+      ctx.font = "800 15px 'JetBrains Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("✓ REVIEWER GATE PASSED", 0, 5);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // ACT 5: Payoff Sign-off
+  function drawAct5(lt, dur) {
+    const p1 = easeOutCubic(prog(lt, 0, 0.9));
+    const p2 = easeOutCubic(prog(lt, 0.6, 1.5));
+
+    // Concentric aperture rings
+    ctx.save();
+    ctx.translate(W / 2, H / 2 - 20);
+    for (let i = 0; i < 3; i++) {
+      const r = 175 + i * 68 + Math.sin(lt * 1.4 + i) * 6;
+      ctx.strokeStyle = i === 0 ? "rgba(245,158,11,0.24)" : "rgba(56,189,248,0.12)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.save();
+    ctx.globalAlpha = p1;
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#F59E0B";
+    ctx.font = "700 15px 'JetBrains Mono', monospace";
+    ctx.fillText("OPENMONTAGE · FULL-STACK AGENTIC VIDEO STUDIO", W / 2, 232);
+
+    ctx.fillStyle = "#F8FAFC";
+    ctx.font = "900 78px 'Inter Display', 'Inter', sans-serif";
+    ctx.fillText("OpenMontage", W / 2, 324);
+
+    ctx.fillStyle = "#94A3B8";
+    ctx.font = "500 24px 'Inter', sans-serif";
+    ctx.fillText("Transparent Pipelines. Checkpoint Governance. Reproducible Cinema.", W / 2, 376);
+    ctx.restore();
+
+    ctx.save();
+    ctx.globalAlpha = p2;
+    ctx.translate(0, (1 - p2) * 16);
+    const pills = [
+      "github.com/OpenMontageInc/OpenMontage",
+      "Kokoro TTS · am_michael",
+      "-14 LUFS Master",
+    ];
+    let totalW = 0;
+    ctx.font = "600 14px 'JetBrains Mono', monospace";
+    const widths = pills.map((p) => ctx.measureText(p).width + 34);
+    totalW = widths.reduce((a, b) => a + b, 0) + (pills.length - 1) * 16;
+    let curX = (W - totalW) / 2;
+    pills.forEach((p, idx) => {
+      ctx.fillStyle = idx === 0 ? "rgba(245,158,11,0.14)" : "rgba(30,41,59,0.85)";
+      ctx.strokeStyle = idx === 0 ? "rgba(245,158,11,0.5)" : "rgba(148,163,184,0.28)";
+      ctx.lineWidth = 1.2;
+      roundRect(curX, 424, widths[idx], 38, 19);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = idx === 0 ? "#FBBF24" : "#E2E8F0";
+      ctx.textAlign = "center";
+      ctx.fillText(p, curX + widths[idx] / 2, 448);
+      curX += widths[idx] + 16;
+    });
+    ctx.restore();
+  }
+
+  function renderFrame(t) {
+    t = clamp(t, 0, DURATION);
+    let idx = SEGMENTS.findIndex((s) => t >= s.start && t < s.end);
+    if (idx === -1) idx = SEGMENTS.length - 1;
+    const seg = SEGMENTS[idx];
+    const lt = Math.max(0, t - seg.start);
+    const dur = Math.max(0.5, seg.end - seg.start);
+
+    const accents = ["#F59E0B", "#38BDF8", "#F59E0B", "#34D399", "#F59E0B"];
+    drawBackdrop(t, accents[idx] || "#F59E0B", idx);
+
+    // Subtle anti-slideshow camera breathe + act crossfade
+    const fadeIn = easeOutCubic(prog(lt, 0, 0.35));
+    const fadeOut = idx < SEGMENTS.length - 1 ? 1 - easeOutCubic(prog(lt, dur - 0.25, dur)) : 1;
+    const alpha = Math.min(fadeIn, fadeOut);
+    const camScale = 1.0 + 0.014 * (lt / dur);
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(W / 2, H / 2);
+    ctx.scale(camScale, camScale);
+    ctx.translate(-W / 2, -H / 2);
+
+    if (idx === 0) drawAct1(lt, dur);
+    else if (idx === 1) drawAct2(lt, dur);
+    else if (idx === 2) drawAct3(lt, dur);
+    else if (idx === 3) drawAct4(lt, dur);
+    else drawAct5(lt, dur);
+    ctx.restore();
+
+    drawTopChrome(t, seg);
+    drawCaptions(t);
+    drawProgressBar(t);
+  }
+
+  window.__seek = renderFrame;
+
+  fetch("./output/timeline.json")
+    .then((r) => r.json())
+    .then((tl) => {
+      TIMELINE = tl;
+      SEGMENTS = tl.segments;
+      CAPTIONS = tl.captions;
+      DURATION = tl.duration;
+      window.DURATION = DURATION;
+      renderFrame(0);
+      window.READY = true;
+    });
+})();
+</script>
+</body>
+</html>

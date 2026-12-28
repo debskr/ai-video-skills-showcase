@@ -1,0 +1,751 @@
+{
+  "title": "OpenMontage \u2014 Agent-Orchestrated Video Production",
+  "skill": "OpenMontageInc/OpenMontage",
+  "voice": "am_michael",
+  "duration": 63.25,
+  "sample_rate": 24000,
+  "segments": [
+    {
+      "id": "hook",
+      "act": 1,
+      "title": "Plain Prompt to Production",
+      "text": "What if a single plain-language prompt could direct an entire video production studio from script to final master? That is the core breakthrough behind OpenMontage.",
+      "voice": "am_michael",
+      "speech_start": 0.45,
+      "speech_end": 11.262,
+      "start": 0.0,
+      "end": 11.612,
+      "duration": 11.612,
+      "words": [
+        {
+          "word": "What",
+          "start": 0.45,
+          "end": 0.75
+        },
+        {
+          "word": "if",
+          "start": 0.75,
+          "end": 0.9
+        },
+        {
+          "word": "a",
+          "start": 0.9,
+          "end": 1.051
+        },
+        {
+          "word": "single",
+          "start": 1.051,
+          "end": 1.501
+        },
+        {
+          "word": "plain-language",
+          "start": 1.501,
+          "end": 2.477
+        },
+        {
+          "word": "prompt",
+          "start": 2.477,
+          "end": 2.928
+        },
+        {
+          "word": "could",
+          "start": 2.928,
+          "end": 3.303
+        },
+        {
+          "word": "direct",
+          "start": 3.303,
+          "end": 3.754
+        },
+        {
+          "word": "an",
+          "start": 3.754,
+          "end": 3.904
+        },
+        {
+          "word": "entire",
+          "start": 3.904,
+          "end": 4.354
+        },
+        {
+          "word": "video",
+          "start": 4.354,
+          "end": 4.73
+        },
+        {
+          "word": "production",
+          "start": 4.73,
+          "end": 5.481
+        },
+        {
+          "word": "studio",
+          "start": 5.481,
+          "end": 5.931
+        },
+        {
+          "word": "from",
+          "start": 5.931,
+          "end": 6.231
+        },
+        {
+          "word": "script",
+          "start": 6.231,
+          "end": 6.682
+        },
+        {
+          "word": "to",
+          "start": 6.682,
+          "end": 6.832
+        },
+        {
+          "word": "final",
+          "start": 6.832,
+          "end": 7.207
+        },
+        {
+          "word": "master?",
+          "start": 7.207,
+          "end": 7.883
+        },
+        {
+          "word": "That",
+          "start": 7.883,
+          "end": 8.184
+        },
+        {
+          "word": "is",
+          "start": 8.184,
+          "end": 8.334
+        },
+        {
+          "word": "the",
+          "start": 8.334,
+          "end": 8.559
+        },
+        {
+          "word": "core",
+          "start": 8.559,
+          "end": 8.859
+        },
+        {
+          "word": "breakthrough",
+          "start": 8.859,
+          "end": 9.76
+        },
+        {
+          "word": "behind",
+          "start": 9.76,
+          "end": 10.211
+        },
+        {
+          "word": "OpenMontage.",
+          "start": 10.211,
+          "end": 11.262
+        }
+      ]
+    },
+    {
+      "id": "pipeline",
+      "act": 2,
+      "title": "Agent as Control Plane",
+      "text": "Instead of brittle scripts, your coding agent becomes the executive producer\u2014reading YAML pipeline manifests, executing specialized stage directors, and saving validated JSON checkpoints at every gate.",
+      "voice": "am_michael",
+      "speech_start": 11.612,
+      "speech_end": 25.624,
+      "start": 11.612,
+      "end": 25.974,
+      "duration": 14.362,
+      "words": [
+        {
+          "word": "Instead",
+          "start": 11.612,
+          "end": 12.148
+        },
+        {
+          "word": "of",
+          "start": 12.148,
+          "end": 12.301
+        },
+        {
+          "word": "brittle",
+          "start": 12.301,
+          "end": 12.837
+        },
+        {
+          "word": "scripts,",
+          "start": 12.837,
+          "end": 13.603
+        },
+        {
+          "word": "your",
+          "start": 13.603,
+          "end": 13.909
+        },
+        {
+          "word": "coding",
+          "start": 13.909,
+          "end": 14.368
+        },
+        {
+          "word": "agent",
+          "start": 14.368,
+          "end": 14.751
+        },
+        {
+          "word": "becomes",
+          "start": 14.751,
+          "end": 15.287
+        },
+        {
+          "word": "the",
+          "start": 15.287,
+          "end": 15.517
+        },
+        {
+          "word": "executive",
+          "start": 15.517,
+          "end": 16.206
+        },
+        {
+          "word": "producer\u2014reading",
+          "start": 16.206,
+          "end": 17.354
+        },
+        {
+          "word": "YAML",
+          "start": 17.354,
+          "end": 17.661
+        },
+        {
+          "word": "pipeline",
+          "start": 17.661,
+          "end": 18.273
+        },
+        {
+          "word": "manifests,",
+          "start": 18.273,
+          "end": 19.192
+        },
+        {
+          "word": "executing",
+          "start": 19.192,
+          "end": 19.881
+        },
+        {
+          "word": "specialized",
+          "start": 19.881,
+          "end": 20.723
+        },
+        {
+          "word": "stage",
+          "start": 20.723,
+          "end": 21.106
+        },
+        {
+          "word": "directors,",
+          "start": 21.106,
+          "end": 22.025
+        },
+        {
+          "word": "and",
+          "start": 22.025,
+          "end": 22.255
+        },
+        {
+          "word": "saving",
+          "start": 22.255,
+          "end": 22.714
+        },
+        {
+          "word": "validated",
+          "start": 22.714,
+          "end": 23.403
+        },
+        {
+          "word": "JSON",
+          "start": 23.403,
+          "end": 23.71
+        },
+        {
+          "word": "checkpoints",
+          "start": 23.71,
+          "end": 24.552
+        },
+        {
+          "word": "at",
+          "start": 24.552,
+          "end": 24.705
+        },
+        {
+          "word": "every",
+          "start": 24.705,
+          "end": 25.088
+        },
+        {
+          "word": "gate.",
+          "start": 25.088,
+          "end": 25.624
+        }
+      ]
+    },
+    {
+      "id": "registry",
+      "act": 3,
+      "title": "181 Tools & Cost Governance",
+      "text": "Under the hood, an auto-discovered registry connects one hundred eighty-one modular tools across video, graphics, 3D worlds, and voiceover\u2014all governed by strict budget tracking before a single asset renders.",
+      "voice": "am_michael",
+      "speech_start": 25.974,
+      "speech_end": 40.251,
+      "start": 25.974,
+      "end": 40.601,
+      "duration": 14.627,
+      "words": [
+        {
+          "word": "Under",
+          "start": 25.974,
+          "end": 26.354
+        },
+        {
+          "word": "the",
+          "start": 26.354,
+          "end": 26.581
+        },
+        {
+          "word": "hood,",
+          "start": 26.581,
+          "end": 27.113
+        },
+        {
+          "word": "an",
+          "start": 27.113,
+          "end": 27.265
+        },
+        {
+          "word": "auto-discovered",
+          "start": 27.265,
+          "end": 28.328
+        },
+        {
+          "word": "registry",
+          "start": 28.328,
+          "end": 28.936
+        },
+        {
+          "word": "connects",
+          "start": 28.936,
+          "end": 29.543
+        },
+        {
+          "word": "one",
+          "start": 29.543,
+          "end": 29.771
+        },
+        {
+          "word": "hundred",
+          "start": 29.771,
+          "end": 30.302
+        },
+        {
+          "word": "eighty-one",
+          "start": 30.302,
+          "end": 30.986
+        },
+        {
+          "word": "modular",
+          "start": 30.986,
+          "end": 31.518
+        },
+        {
+          "word": "tools",
+          "start": 31.518,
+          "end": 31.897
+        },
+        {
+          "word": "across",
+          "start": 31.897,
+          "end": 32.353
+        },
+        {
+          "word": "video,",
+          "start": 32.353,
+          "end": 32.96
+        },
+        {
+          "word": "graphics,",
+          "start": 32.96,
+          "end": 33.796
+        },
+        {
+          "word": "3D",
+          "start": 33.796,
+          "end": 33.948
+        },
+        {
+          "word": "worlds,",
+          "start": 33.948,
+          "end": 34.631
+        },
+        {
+          "word": "and",
+          "start": 34.631,
+          "end": 34.859
+        },
+        {
+          "word": "voiceover\u2014all",
+          "start": 34.859,
+          "end": 35.77
+        },
+        {
+          "word": "governed",
+          "start": 35.77,
+          "end": 36.378
+        },
+        {
+          "word": "by",
+          "start": 36.378,
+          "end": 36.53
+        },
+        {
+          "word": "strict",
+          "start": 36.53,
+          "end": 36.985
+        },
+        {
+          "word": "budget",
+          "start": 36.985,
+          "end": 37.441
+        },
+        {
+          "word": "tracking",
+          "start": 37.441,
+          "end": 38.049
+        },
+        {
+          "word": "before",
+          "start": 38.049,
+          "end": 38.504
+        },
+        {
+          "word": "a",
+          "start": 38.504,
+          "end": 38.656
+        },
+        {
+          "word": "single",
+          "start": 38.656,
+          "end": 39.112
+        },
+        {
+          "word": "asset",
+          "start": 39.112,
+          "end": 39.491
+        },
+        {
+          "word": "renders.",
+          "start": 39.491,
+          "end": 40.251
+        }
+      ]
+    },
+    {
+      "id": "backlot",
+      "act": 4,
+      "title": "Multi-Track Backlot Assembly",
+      "text": "In the living Backlot timeline, motion scenes, neural Kokoro narration, procedural sound effects, and frame-locked captions snap together for automated self-review and reproducible delivery.",
+      "voice": "am_michael",
+      "speech_start": 40.601,
+      "speech_end": 53.366,
+      "start": 40.601,
+      "end": 53.716,
+      "duration": 13.115,
+      "words": [
+        {
+          "word": "In",
+          "start": 40.601,
+          "end": 40.747
+        },
+        {
+          "word": "the",
+          "start": 40.747,
+          "end": 40.966
+        },
+        {
+          "word": "living",
+          "start": 40.966,
+          "end": 41.403
+        },
+        {
+          "word": "Backlot",
+          "start": 41.403,
+          "end": 41.914
+        },
+        {
+          "word": "timeline,",
+          "start": 41.914,
+          "end": 42.716
+        },
+        {
+          "word": "motion",
+          "start": 42.716,
+          "end": 43.154
+        },
+        {
+          "word": "scenes,",
+          "start": 43.154,
+          "end": 43.81
+        },
+        {
+          "word": "neural",
+          "start": 43.81,
+          "end": 44.248
+        },
+        {
+          "word": "Kokoro",
+          "start": 44.248,
+          "end": 44.686
+        },
+        {
+          "word": "narration,",
+          "start": 44.686,
+          "end": 45.561
+        },
+        {
+          "word": "procedural",
+          "start": 45.561,
+          "end": 46.29
+        },
+        {
+          "word": "sound",
+          "start": 46.29,
+          "end": 46.655
+        },
+        {
+          "word": "effects,",
+          "start": 46.655,
+          "end": 47.385
+        },
+        {
+          "word": "and",
+          "start": 47.385,
+          "end": 47.603
+        },
+        {
+          "word": "frame-locked",
+          "start": 47.603,
+          "end": 48.406
+        },
+        {
+          "word": "captions",
+          "start": 48.406,
+          "end": 48.989
+        },
+        {
+          "word": "snap",
+          "start": 48.989,
+          "end": 49.281
+        },
+        {
+          "word": "together",
+          "start": 49.281,
+          "end": 49.865
+        },
+        {
+          "word": "for",
+          "start": 49.865,
+          "end": 50.084
+        },
+        {
+          "word": "automated",
+          "start": 50.084,
+          "end": 50.74
+        },
+        {
+          "word": "self-review",
+          "start": 50.74,
+          "end": 51.469
+        },
+        {
+          "word": "and",
+          "start": 51.469,
+          "end": 51.688
+        },
+        {
+          "word": "reproducible",
+          "start": 51.688,
+          "end": 52.564
+        },
+        {
+          "word": "delivery.",
+          "start": 52.564,
+          "end": 53.366
+        }
+      ]
+    },
+    {
+      "id": "payoff",
+      "act": 5,
+      "title": "Reproducible Cinema",
+      "text": "OpenMontage turns AI agents into full-stack creative directors\u2014transparent, editable, and ready for production.",
+      "voice": "am_michael",
+      "speech_start": 53.716,
+      "speech_end": 61.85,
+      "start": 53.716,
+      "end": 63.25,
+      "duration": 9.534,
+      "words": [
+        {
+          "word": "OpenMontage",
+          "start": 53.716,
+          "end": 54.585
+        },
+        {
+          "word": "turns",
+          "start": 54.585,
+          "end": 54.98
+        },
+        {
+          "word": "AI",
+          "start": 54.98,
+          "end": 55.138
+        },
+        {
+          "word": "agents",
+          "start": 55.138,
+          "end": 55.611
+        },
+        {
+          "word": "into",
+          "start": 55.611,
+          "end": 55.927
+        },
+        {
+          "word": "full-stack",
+          "start": 55.927,
+          "end": 56.638
+        },
+        {
+          "word": "creative",
+          "start": 56.638,
+          "end": 57.27
+        },
+        {
+          "word": "directors\u2014transparent,",
+          "start": 57.27,
+          "end": 59.086
+        },
+        {
+          "word": "editable,",
+          "start": 59.086,
+          "end": 59.955
+        },
+        {
+          "word": "and",
+          "start": 59.955,
+          "end": 60.192
+        },
+        {
+          "word": "ready",
+          "start": 60.192,
+          "end": 60.587
+        },
+        {
+          "word": "for",
+          "start": 60.587,
+          "end": 60.824
+        },
+        {
+          "word": "production.",
+          "start": 60.824,
+          "end": 61.85
+        }
+      ]
+    }
+  ],
+  "captions": [
+    {
+      "start": 0.45,
+      "end": 3.754,
+      "text": "What if a single plain-language prompt could direct"
+    },
+    {
+      "start": 3.754,
+      "end": 6.832,
+      "text": "an entire video production studio from script to"
+    },
+    {
+      "start": 6.832,
+      "end": 10.211,
+      "text": "final master? That is the core breakthrough behind"
+    },
+    {
+      "start": 10.211,
+      "end": 11.262,
+      "text": "OpenMontage."
+    },
+    {
+      "start": 11.612,
+      "end": 15.287,
+      "text": "Instead of brittle scripts, your coding agent becomes"
+    },
+    {
+      "start": 15.287,
+      "end": 20.723,
+      "text": "the executive producer\u2014reading YAML pipeline manifests, executing specialized"
+    },
+    {
+      "start": 20.723,
+      "end": 24.705,
+      "text": "stage directors, and saving validated JSON checkpoints at"
+    },
+    {
+      "start": 24.705,
+      "end": 25.624,
+      "text": "every gate."
+    },
+    {
+      "start": 25.974,
+      "end": 29.771,
+      "text": "Under the hood, an auto-discovered registry connects one"
+    },
+    {
+      "start": 29.771,
+      "end": 33.948,
+      "text": "hundred eighty-one modular tools across video, graphics, 3D"
+    },
+    {
+      "start": 33.948,
+      "end": 38.049,
+      "text": "worlds, and voiceover\u2014all governed by strict budget tracking"
+    },
+    {
+      "start": 38.049,
+      "end": 40.251,
+      "text": "before a single asset renders."
+    },
+    {
+      "start": 40.601,
+      "end": 44.248,
+      "text": "In the living Backlot timeline, motion scenes, neural"
+    },
+    {
+      "start": 44.248,
+      "end": 48.989,
+      "text": "Kokoro narration, procedural sound effects, and frame-locked captions"
+    },
+    {
+      "start": 48.989,
+      "end": 53.366,
+      "text": "snap together for automated self-review and reproducible delivery."
+    },
+    {
+      "start": 53.716,
+      "end": 59.086,
+      "text": "OpenMontage turns AI agents into full-stack creative directors\u2014transparent,"
+    },
+    {
+      "start": 59.086,
+      "end": 61.85,
+      "text": "editable, and ready for production."
+    }
+  ]
+}

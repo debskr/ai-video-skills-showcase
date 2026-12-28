@@ -1,0 +1,67 @@
+1
+00:00:00,450 --> 00:00:03,754
+What if a single plain-language prompt could direct
+
+2
+00:00:03,754 --> 00:00:06,832
+an entire video production studio from script to
+
+3
+00:00:06,832 --> 00:00:10,211
+final master? That is the core breakthrough behind
+
+4
+00:00:10,211 --> 00:00:11,262
+OpenMontage.
+
+5
+00:00:11,612 --> 00:00:15,287
+Instead of brittle scripts, your coding agent becomes
+
+6
+00:00:15,287 --> 00:00:20,723
+the executive producer—reading YAML pipeline manifests, executing specialized
+
+7
+00:00:20,723 --> 00:00:24,705
+stage directors, and saving validated JSON checkpoints at
+
+8
+00:00:24,705 --> 00:00:25,624
+every gate.
+
+9
+00:00:25,974 --> 00:00:29,771
+Under the hood, an auto-discovered registry connects one
+
+10
+00:00:29,771 --> 00:00:33,948
+hundred eighty-one modular tools across video, graphics, 3D
+
+11
+00:00:33,948 --> 00:00:38,049
+worlds, and voiceover—all governed by strict budget tracking
+
+12
+00:00:38,049 --> 00:00:40,251
+before a single asset renders.
+
+13
+00:00:40,601 --> 00:00:44,248
+In the living Backlot timeline, motion scenes, neural
+
+14
+00:00:44,248 --> 00:00:48,989
+Kokoro narration, procedural sound effects, and frame-locked captions
+
+15
+00:00:48,989 --> 00:00:53,366
+snap together for automated self-review and reproducible delivery.
+
+16
+00:00:53,716 --> 00:00:59,086
+OpenMontage turns AI agents into full-stack creative directors—transparent,
+
+17
+00:00:59,086 --> 00:01:01,850
+editable, and ready for production.

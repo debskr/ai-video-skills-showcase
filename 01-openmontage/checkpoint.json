@@ -1,0 +1,20 @@
+{
+  "schema_version": "2.0",
+  "pipeline": "openmontage-showcase",
+  "source_skill": "OpenMontageInc/OpenMontage",
+  "status": "completed",
+  "budget": {
+    "estimated_usd": 0.0,
+    "reserved_usd": 0.0,
+    "reconciled_usd": 0.0,
+    "engine": "local-kokoro-onnx + deterministic-canvas-ffmpeg"
+  },
+  "stages": [
+    { "id": "script", "status": "passed", "artifact": "script.json" },
+    { "id": "voiceover", "status": "passed", "artifact": "output/voiceover.wav", "voice": "am_michael" },
+    { "id": "audio_master", "status": "passed", "artifact": "output/master.wav", "loudness": "-14 LUFS" },
+    { "id": "compose", "status": "passed", "artifact": "index.html", "resolution": "1280x720" },
+    { "id": "render", "status": "passed", "artifact": "output/openmontage_showcase.mp4" },
+    { "id": "review", "status": "passed", "artifact": "output/screenshot.png" }
+  ]
+}
