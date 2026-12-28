@@ -1,0 +1,67 @@
+1
+00:00:00,350 --> 00:00:03,397
+Why pay per second for noisy video generation
+
+2
+00:00:03,397 --> 00:00:06,525
+when pure code can render lit three-D cinema?
+
+3
+00:00:06,525 --> 00:00:10,294
+Explainer Video builds real Three.js worlds with filmic
+
+4
+00:00:10,294 --> 00:00:13,101
+tone mapping and soft cast shadows at zero
+
+5
+00:00:13,101 --> 00:00:13,903
+dollars.
+
+6
+00:00:14,203 --> 00:00:17,288
+With over one hundred iconic YouTube styles built
+
+7
+00:00:17,288 --> 00:00:20,521
+in, a single cut shifts from sunlit architecture
+
+8
+00:00:20,521 --> 00:00:24,415
+into crisp Vox-style halftone journalism and highlighted data
+
+9
+00:00:24,415 --> 00:00:25,223
+callouts.
+
+10
+00:00:25,523 --> 00:00:29,931
+Need cosmic science storytelling? Switch seamlessly into vibrant
+
+11
+00:00:29,931 --> 00:00:35,086
+Kurzgesagt-inspired orbital dioramas—every planet, ring, and star computed
+
+12
+00:00:35,086 --> 00:00:37,477
+deterministically frame by frame.
+
+13
+00:00:37,777 --> 00:00:42,721
+Or dive straight into Three-Blue-One-Brown mathematical elegance, animating
+
+14
+00:00:42,721 --> 00:00:46,337
+live vector fields and parametric curves with dual-aspect
+
+15
+00:00:46,337 --> 00:00:49,363
+readability QA built right into the pipeline.
+
+16
+00:00:49,613 --> 00:00:53,253
+Explainer Video by Doorless AI. One hundred channel
+
+17
+00:00:53,253 --> 00:00:56,023
+styles. Zero video generation cost.

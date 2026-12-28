@@ -1,0 +1,40 @@
+{
+  "title": "Explainer-Video — Zero-Cost 3D & Iconic Channel Cinema",
+  "skill": "doorlessai/explainer-video",
+  "voice": "bm_george",
+  "speed": 1.12,
+  "lead_in": 0.35,
+  "tail_out": 1.0,
+  "segments": [
+    {
+      "id": "physical",
+      "title": "Physical 3D Worlds",
+      "text": "Why pay per second for noisy video generation when pure code can render lit three-D cinema? Explainer Video builds real Three.js worlds with filmic tone mapping and soft cast shadows at zero dollars.",
+      "pause_after": 0.3
+    },
+    {
+      "id": "vox",
+      "title": "Vox Editorial Halftone",
+      "text": "With over one hundred iconic YouTube styles built in, a single cut shifts from sunlit architecture into crisp Vox-style halftone journalism and highlighted data callouts.",
+      "pause_after": 0.3
+    },
+    {
+      "id": "kurzgesagt",
+      "title": "Kurzgesagt Flat Cosmos",
+      "text": "Need cosmic science storytelling? Switch seamlessly into vibrant Kurzgesagt-inspired orbital dioramas—every planet, ring, and star computed deterministically frame by frame.",
+      "pause_after": 0.3
+    },
+    {
+      "id": "manim",
+      "title": "3Blue1Brown Vector Math",
+      "text": "Or dive straight into Three-Blue-One-Brown mathematical elegance, animating live vector fields and parametric curves with dual-aspect readability QA built right into the pipeline.",
+      "pause_after": 0.25
+    },
+    {
+      "id": "finale",
+      "title": "Pure Code Cinema",
+      "text": "Explainer Video by Doorless AI. One hundred channel styles. Zero video generation cost.",
+      "pause_after": 0.2
+    }
+  ]
+}

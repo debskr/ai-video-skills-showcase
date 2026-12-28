@@ -1,0 +1,736 @@
+{
+  "title": "Explainer-Video \u2014 Zero-Cost 3D & Iconic Channel Cinema",
+  "skill": "doorlessai/explainer-video",
+  "voice": "bm_george",
+  "duration": 57.223,
+  "sample_rate": 24000,
+  "segments": [
+    {
+      "id": "physical",
+      "act": 1,
+      "title": "Physical 3D Worlds",
+      "text": "Why pay per second for noisy video generation when pure code can render lit three-D cinema? Explainer Video builds real Three.js worlds with filmic tone mapping and soft cast shadows at zero dollars.",
+      "voice": "bm_george",
+      "speech_start": 0.35,
+      "speech_end": 13.903,
+      "start": 0.0,
+      "end": 14.203,
+      "duration": 14.203,
+      "words": [
+        {
+          "word": "Why",
+          "start": 0.35,
+          "end": 0.591
+        },
+        {
+          "word": "pay",
+          "start": 0.591,
+          "end": 0.831
+        },
+        {
+          "word": "per",
+          "start": 0.831,
+          "end": 1.072
+        },
+        {
+          "word": "second",
+          "start": 1.072,
+          "end": 1.553
+        },
+        {
+          "word": "for",
+          "start": 1.553,
+          "end": 1.794
+        },
+        {
+          "word": "noisy",
+          "start": 1.794,
+          "end": 2.194
+        },
+        {
+          "word": "video",
+          "start": 2.194,
+          "end": 2.595
+        },
+        {
+          "word": "generation",
+          "start": 2.595,
+          "end": 3.397
+        },
+        {
+          "word": "when",
+          "start": 3.397,
+          "end": 3.718
+        },
+        {
+          "word": "pure",
+          "start": 3.718,
+          "end": 4.039
+        },
+        {
+          "word": "code",
+          "start": 4.039,
+          "end": 4.36
+        },
+        {
+          "word": "can",
+          "start": 4.36,
+          "end": 4.6
+        },
+        {
+          "word": "render",
+          "start": 4.6,
+          "end": 5.081
+        },
+        {
+          "word": "lit",
+          "start": 5.081,
+          "end": 5.322
+        },
+        {
+          "word": "three-D",
+          "start": 5.322,
+          "end": 5.803
+        },
+        {
+          "word": "cinema?",
+          "start": 5.803,
+          "end": 6.525
+        },
+        {
+          "word": "Explainer",
+          "start": 6.525,
+          "end": 7.247
+        },
+        {
+          "word": "Video",
+          "start": 7.247,
+          "end": 7.648
+        },
+        {
+          "word": "builds",
+          "start": 7.648,
+          "end": 8.129
+        },
+        {
+          "word": "real",
+          "start": 8.129,
+          "end": 8.45
+        },
+        {
+          "word": "Three.js",
+          "start": 8.45,
+          "end": 9.011
+        },
+        {
+          "word": "worlds",
+          "start": 9.011,
+          "end": 9.492
+        },
+        {
+          "word": "with",
+          "start": 9.492,
+          "end": 9.813
+        },
+        {
+          "word": "filmic",
+          "start": 9.813,
+          "end": 10.294
+        },
+        {
+          "word": "tone",
+          "start": 10.294,
+          "end": 10.615
+        },
+        {
+          "word": "mapping",
+          "start": 10.615,
+          "end": 11.176
+        },
+        {
+          "word": "and",
+          "start": 11.176,
+          "end": 11.417
+        },
+        {
+          "word": "soft",
+          "start": 11.417,
+          "end": 11.738
+        },
+        {
+          "word": "cast",
+          "start": 11.738,
+          "end": 12.058
+        },
+        {
+          "word": "shadows",
+          "start": 12.058,
+          "end": 12.62
+        },
+        {
+          "word": "at",
+          "start": 12.62,
+          "end": 12.78
+        },
+        {
+          "word": "zero",
+          "start": 12.78,
+          "end": 13.101
+        },
+        {
+          "word": "dollars.",
+          "start": 13.101,
+          "end": 13.903
+        }
+      ]
+    },
+    {
+      "id": "vox",
+      "act": 2,
+      "title": "Vox Editorial Halftone",
+      "text": "With over one hundred iconic YouTube styles built in, a single cut shifts from sunlit architecture into crisp Vox-style halftone journalism and highlighted data callouts.",
+      "voice": "bm_george",
+      "speech_start": 14.203,
+      "speech_end": 25.223,
+      "start": 14.203,
+      "end": 25.523,
+      "duration": 11.32,
+      "words": [
+        {
+          "word": "With",
+          "start": 14.203,
+          "end": 14.497
+        },
+        {
+          "word": "over",
+          "start": 14.497,
+          "end": 14.791
+        },
+        {
+          "word": "one",
+          "start": 14.791,
+          "end": 15.011
+        },
+        {
+          "word": "hundred",
+          "start": 15.011,
+          "end": 15.525
+        },
+        {
+          "word": "iconic",
+          "start": 15.525,
+          "end": 15.966
+        },
+        {
+          "word": "YouTube",
+          "start": 15.966,
+          "end": 16.48
+        },
+        {
+          "word": "styles",
+          "start": 16.48,
+          "end": 16.921
+        },
+        {
+          "word": "built",
+          "start": 16.921,
+          "end": 17.288
+        },
+        {
+          "word": "in,",
+          "start": 17.288,
+          "end": 17.656
+        },
+        {
+          "word": "a",
+          "start": 17.656,
+          "end": 17.803
+        },
+        {
+          "word": "single",
+          "start": 17.803,
+          "end": 18.244
+        },
+        {
+          "word": "cut",
+          "start": 18.244,
+          "end": 18.464
+        },
+        {
+          "word": "shifts",
+          "start": 18.464,
+          "end": 18.905
+        },
+        {
+          "word": "from",
+          "start": 18.905,
+          "end": 19.199
+        },
+        {
+          "word": "sunlit",
+          "start": 19.199,
+          "end": 19.639
+        },
+        {
+          "word": "architecture",
+          "start": 19.639,
+          "end": 20.521
+        },
+        {
+          "word": "into",
+          "start": 20.521,
+          "end": 20.815
+        },
+        {
+          "word": "crisp",
+          "start": 20.815,
+          "end": 21.182
+        },
+        {
+          "word": "Vox-style",
+          "start": 21.182,
+          "end": 21.77
+        },
+        {
+          "word": "halftone",
+          "start": 21.77,
+          "end": 22.358
+        },
+        {
+          "word": "journalism",
+          "start": 22.358,
+          "end": 23.092
+        },
+        {
+          "word": "and",
+          "start": 23.092,
+          "end": 23.313
+        },
+        {
+          "word": "highlighted",
+          "start": 23.313,
+          "end": 24.121
+        },
+        {
+          "word": "data",
+          "start": 24.121,
+          "end": 24.415
+        },
+        {
+          "word": "callouts.",
+          "start": 24.415,
+          "end": 25.223
+        }
+      ]
+    },
+    {
+      "id": "kurzgesagt",
+      "act": 3,
+      "title": "Kurzgesagt Flat Cosmos",
+      "text": "Need cosmic science storytelling? Switch seamlessly into vibrant Kurzgesagt-inspired orbital dioramas\u2014every planet, ring, and star computed deterministically frame by frame.",
+      "voice": "bm_george",
+      "speech_start": 25.523,
+      "speech_end": 37.477,
+      "start": 25.523,
+      "end": 37.777,
+      "duration": 12.254,
+      "words": [
+        {
+          "word": "Need",
+          "start": 25.523,
+          "end": 25.822
+        },
+        {
+          "word": "cosmic",
+          "start": 25.822,
+          "end": 26.27
+        },
+        {
+          "word": "science",
+          "start": 26.27,
+          "end": 26.793
+        },
+        {
+          "word": "storytelling?",
+          "start": 26.793,
+          "end": 27.914
+        },
+        {
+          "word": "Switch",
+          "start": 27.914,
+          "end": 28.362
+        },
+        {
+          "word": "seamlessly",
+          "start": 28.362,
+          "end": 29.109
+        },
+        {
+          "word": "into",
+          "start": 29.109,
+          "end": 29.408
+        },
+        {
+          "word": "vibrant",
+          "start": 29.408,
+          "end": 29.931
+        },
+        {
+          "word": "Kurzgesagt-inspired",
+          "start": 29.931,
+          "end": 31.276
+        },
+        {
+          "word": "orbital",
+          "start": 31.276,
+          "end": 31.799
+        },
+        {
+          "word": "dioramas\u2014every",
+          "start": 31.799,
+          "end": 32.77
+        },
+        {
+          "word": "planet,",
+          "start": 32.77,
+          "end": 33.442
+        },
+        {
+          "word": "ring,",
+          "start": 33.442,
+          "end": 33.965
+        },
+        {
+          "word": "and",
+          "start": 33.965,
+          "end": 34.189
+        },
+        {
+          "word": "star",
+          "start": 34.189,
+          "end": 34.488
+        },
+        {
+          "word": "computed",
+          "start": 34.488,
+          "end": 35.086
+        },
+        {
+          "word": "deterministically",
+          "start": 35.086,
+          "end": 36.356
+        },
+        {
+          "word": "frame",
+          "start": 36.356,
+          "end": 36.73
+        },
+        {
+          "word": "by",
+          "start": 36.73,
+          "end": 36.879
+        },
+        {
+          "word": "frame.",
+          "start": 36.879,
+          "end": 37.477
+        }
+      ]
+    },
+    {
+      "id": "manim",
+      "act": 4,
+      "title": "3Blue1Brown Vector Math",
+      "text": "Or dive straight into Three-Blue-One-Brown mathematical elegance, animating live vector fields and parametric curves with dual-aspect readability QA built right into the pipeline.",
+      "voice": "bm_george",
+      "speech_start": 37.777,
+      "speech_end": 49.363,
+      "start": 37.777,
+      "end": 49.613,
+      "duration": 11.836,
+      "words": [
+        {
+          "word": "Or",
+          "start": 37.777,
+          "end": 37.924
+        },
+        {
+          "word": "dive",
+          "start": 37.924,
+          "end": 38.22
+        },
+        {
+          "word": "straight",
+          "start": 38.22,
+          "end": 38.81
+        },
+        {
+          "word": "into",
+          "start": 38.81,
+          "end": 39.105
+        },
+        {
+          "word": "Three-Blue-One-Brown",
+          "start": 39.105,
+          "end": 40.36
+        },
+        {
+          "word": "mathematical",
+          "start": 40.36,
+          "end": 41.245
+        },
+        {
+          "word": "elegance,",
+          "start": 41.245,
+          "end": 42.057
+        },
+        {
+          "word": "animating",
+          "start": 42.057,
+          "end": 42.721
+        },
+        {
+          "word": "live",
+          "start": 42.721,
+          "end": 43.016
+        },
+        {
+          "word": "vector",
+          "start": 43.016,
+          "end": 43.459
+        },
+        {
+          "word": "fields",
+          "start": 43.459,
+          "end": 43.902
+        },
+        {
+          "word": "and",
+          "start": 43.902,
+          "end": 44.123
+        },
+        {
+          "word": "parametric",
+          "start": 44.123,
+          "end": 44.861
+        },
+        {
+          "word": "curves",
+          "start": 44.861,
+          "end": 45.304
+        },
+        {
+          "word": "with",
+          "start": 45.304,
+          "end": 45.599
+        },
+        {
+          "word": "dual-aspect",
+          "start": 45.599,
+          "end": 46.337
+        },
+        {
+          "word": "readability",
+          "start": 46.337,
+          "end": 47.149
+        },
+        {
+          "word": "QA",
+          "start": 47.149,
+          "end": 47.296
+        },
+        {
+          "word": "built",
+          "start": 47.296,
+          "end": 47.665
+        },
+        {
+          "word": "right",
+          "start": 47.665,
+          "end": 48.034
+        },
+        {
+          "word": "into",
+          "start": 48.034,
+          "end": 48.33
+        },
+        {
+          "word": "the",
+          "start": 48.33,
+          "end": 48.551
+        },
+        {
+          "word": "pipeline.",
+          "start": 48.551,
+          "end": 49.363
+        }
+      ]
+    },
+    {
+      "id": "finale",
+      "act": 5,
+      "title": "Pure Code Cinema",
+      "text": "Explainer Video by Doorless AI. One hundred channel styles. Zero video generation cost.",
+      "voice": "bm_george",
+      "speech_start": 49.613,
+      "speech_end": 56.023,
+      "start": 49.613,
+      "end": 57.223,
+      "duration": 7.61,
+      "words": [
+        {
+          "word": "Explainer",
+          "start": 49.613,
+          "end": 50.325
+        },
+        {
+          "word": "Video",
+          "start": 50.325,
+          "end": 50.721
+        },
+        {
+          "word": "by",
+          "start": 50.721,
+          "end": 50.879
+        },
+        {
+          "word": "Doorless",
+          "start": 50.879,
+          "end": 51.512
+        },
+        {
+          "word": "AI.",
+          "start": 51.512,
+          "end": 51.908
+        },
+        {
+          "word": "One",
+          "start": 51.908,
+          "end": 52.145
+        },
+        {
+          "word": "hundred",
+          "start": 52.145,
+          "end": 52.699
+        },
+        {
+          "word": "channel",
+          "start": 52.699,
+          "end": 53.253
+        },
+        {
+          "word": "styles.",
+          "start": 53.253,
+          "end": 53.966
+        },
+        {
+          "word": "Zero",
+          "start": 53.966,
+          "end": 54.282
+        },
+        {
+          "word": "video",
+          "start": 54.282,
+          "end": 54.678
+        },
+        {
+          "word": "generation",
+          "start": 54.678,
+          "end": 55.469
+        },
+        {
+          "word": "cost.",
+          "start": 55.469,
+          "end": 56.023
+        }
+      ]
+    }
+  ],
+  "captions": [
+    {
+      "start": 0.35,
+      "end": 3.397,
+      "text": "Why pay per second for noisy video generation"
+    },
+    {
+      "start": 3.397,
+      "end": 6.525,
+      "text": "when pure code can render lit three-D cinema?"
+    },
+    {
+      "start": 6.525,
+      "end": 10.294,
+      "text": "Explainer Video builds real Three.js worlds with filmic"
+    },
+    {
+      "start": 10.294,
+      "end": 13.101,
+      "text": "tone mapping and soft cast shadows at zero"
+    },
+    {
+      "start": 13.101,
+      "end": 13.903,
+      "text": "dollars."
+    },
+    {
+      "start": 14.203,
+      "end": 17.288,
+      "text": "With over one hundred iconic YouTube styles built"
+    },
+    {
+      "start": 17.288,
+      "end": 20.521,
+      "text": "in, a single cut shifts from sunlit architecture"
+    },
+    {
+      "start": 20.521,
+      "end": 24.415,
+      "text": "into crisp Vox-style halftone journalism and highlighted data"
+    },
+    {
+      "start": 24.415,
+      "end": 25.223,
+      "text": "callouts."
+    },
+    {
+      "start": 25.523,
+      "end": 29.931,
+      "text": "Need cosmic science storytelling? Switch seamlessly into vibrant"
+    },
+    {
+      "start": 29.931,
+      "end": 35.086,
+      "text": "Kurzgesagt-inspired orbital dioramas\u2014every planet, ring, and star computed"
+    },
+    {
+      "start": 35.086,
+      "end": 37.477,
+      "text": "deterministically frame by frame."
+    },
+    {
+      "start": 37.777,
+      "end": 42.721,
+      "text": "Or dive straight into Three-Blue-One-Brown mathematical elegance, animating"
+    },
+    {
+      "start": 42.721,
+      "end": 46.337,
+      "text": "live vector fields and parametric curves with dual-aspect"
+    },
+    {
+      "start": 46.337,
+      "end": 49.363,
+      "text": "readability QA built right into the pipeline."
+    },
+    {
+      "start": 49.613,
+      "end": 53.253,
+      "text": "Explainer Video by Doorless AI. One hundred channel"
+    },
+    {
+      "start": 53.253,
+      "end": 56.023,
+      "text": "styles. Zero video generation cost."
+    }
+  ]
+}

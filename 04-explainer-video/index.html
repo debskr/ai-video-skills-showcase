@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Explainer-Video — Zero-Cost 3D & Iconic Channel Cinema</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1280px;
+    height: 720px;
+    overflow: hidden;
+    background: #FBF9F5;
+    font-family: 'Inter', 'IBM Plex Sans', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  #wrap { position: relative; width: 1280px; height: 720px; }
+  #gl, #hud {
+    position: absolute;
+    inset: 0;
+    width: 1280px;
+    height: 720px;
+    display: block;
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="gl" width="1280" height="720"></canvas>
+  <canvas id="hud" width="1280" height="720"></canvas>
+</div>
+<script type="module">
+import * as THREE from "/three/build/three.module.js";
+
+const W = 1280, H = 720;
+const glCanvas = document.getElementById("gl");
+const hudCanvas = document.getElementById("hud");
+const ctx = hudCanvas.getContext("2d");
+
+let SEGMENTS = [], CAPTIONS = [], DURATION = 40;
+
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const prog = (t, s, e) => clamp((t - s) / Math.max(0.001, e - s), 0, 1);
+const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+const easeInOutCubic = (t) => {
+  t = clamp(t, 0, 1);
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+};
+
+// ===== THREE.JS PHYSICAL DAYLIGHT GALLERY WORLD =====
+const renderer = new THREE.WebGLRenderer({
+  canvas: glCanvas,
+  antialias: true,
+  alpha: true,
+  preserveDrawingBuffer: true,
+});
+renderer.setSize(W, H, false);
+renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("#F4EFE6");
+scene.fog = new THREE.FogExp2("#EFE9DF", 0.022);
+
+const camera = new THREE.PerspectiveCamera(42, W / H, 0.1, 100);
+camera.position.set(5.5, 4.2, 9.5);
+camera.lookAt(0, 1.5, 0);
+
+// Motivated gallery daylight lighting + real cast shadows
+const hemi = new THREE.HemisphereLight(0xffffff, 0xd6cfc2, 0.95);
+scene.add(hemi);
+
+const sun = new THREE.DirectionalLight(0xfff6e8, 2.4);
+sun.position.set(9, 15, 10);
+sun.castShadow = true;
+sun.shadow.mapSize.width = 1024;
+sun.shadow.mapSize.height = 1024;
+sun.shadow.camera.near = 1;
+sun.shadow.camera.far = 40;
+const d = 10;
+sun.shadow.camera.left = -d;
+sun.shadow.camera.right = d;
+sun.shadow.camera.top = d;
+sun.shadow.camera.bottom = -d;
+sun.shadow.bias = -0.0005;
+scene.add(sun);
+
+const rim = new THREE.DirectionalLight(0xdbeafe, 0.65);
+rim.position.set(-10, 6, -8);
+scene.add(rim);
+
+// Ground gallery plinth
+const floorGeo = new THREE.PlaneGeometry(50, 50);
+const floorMat = new THREE.MeshStandardMaterial({ color: 0xece7de, roughness: 0.88, metalness: 0.02 });
+const floor = new THREE.Mesh(floorGeo, floorMat);
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+
+// Three sculptural physical monoliths + floating metallic brass octahedron
+const matObsidian = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.25 });
+const matCrimson = new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.32, metalness: 0.15 });
+const matStone = new THREE.MeshStandardMaterial({ color: 0xd6cfc2, roughness: 0.72, metalness: 0.05 });
+const matBrass = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.22, metalness: 0.82 });
+
+const towers = [
+  { mesh: new THREE.Mesh(new THREE.BoxGeometry(1.15, 1, 1.15), matStone), x: -2.2, z: -0.6, h: 2.6 },
+  { mesh: new THREE.Mesh(new THREE.BoxGeometry(1.25, 1, 1.25), matObsidian), x: 0.0, z: 0.0, h: 4.1 },
+  { mesh: new THREE.Mesh(new THREE.BoxGeometry(1.15, 1, 1.15), matCrimson), x: 2.2, z: 0.6, h: 3.2 },
+];
+towers.forEach((tw) => {
+  tw.mesh.castShadow = true;
+  tw.mesh.receiveShadow = true;
+  tw.mesh.position.set(tw.x, 0.5, tw.z);
+  scene.add(tw.mesh);
+});
+
+const prism = new THREE.Mesh(new THREE.OctahedronGeometry(0.75, 0), matBrass);
+prism.castShadow = true;
+prism.position.set(0, 5.1, 0);
+scene.add(prism);
+
+// Orbital brass ring around central monolith
+const ringMesh = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.045, 16, 80), matBrass);
+ringMesh.rotation.x = Math.PI * 0.42;
+ringMesh.position.set(0, 2.3, 0);
+ringMesh.castShadow = true;
+scene.add(ringMesh);
+
+function update3D(lt, dur, isFinale) {
+  const rise = isFinale ? 1.0 : easeOutCubic(prog(lt, 0.2, 2.4));
+  towers.forEach((tw, i) => {
+    const h = Math.max(0.08, tw.h * easeOutCubic(prog(isFinale ? 3 : lt, 0.15 + i * 0.28, 1.4 + i * 0.28)));
+    tw.mesh.scale.y = h;
+    tw.mesh.position.y = h / 2;
+  });
+  prism.position.y = 4.95 + Math.sin(lt * 2.1) * 0.24;
+  prism.rotation.y = lt * 0.9;
+  prism.rotation.x = Math.sin(lt * 0.7) * 0.25;
+  ringMesh.rotation.z = lt * 0.45;
+
+  const angle = isFinale ? 0.55 + lt * 0.14 : -0.35 + lt * 0.12;
+  const dist = isFinale ? 9.4 : lerp(10.6, 8.8, rise);
+  camera.position.set(Math.sin(angle) * dist + 2.4, lerp(4.8, 3.7, rise), Math.cos(angle) * dist);
+  camera.lookAt(1.3, 1.85, 0);
+  renderer.render(scene, camera);
+}
+
+function rr(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
+}
+
+// ===== ACT 1 & ACT 5 HUD OVERLAY OVER 3D WORLD =====
+function draw3DOverlay(lt, dur, isFinale) {
+  const p = easeOutCubic(prog(lt, 0.15, 0.95));
+  ctx.save();
+  ctx.globalAlpha = p;
+  ctx.translate(0, (1 - p) * 20);
+
+  if (!isFinale) {
+    ctx.fillStyle = "#E11D48";
+    ctx.font = "700 14px 'JetBrains Mono', monospace";
+    ctx.fillText("THREE.JS PHYSICAL WORLD · ACES FILMIC + SOFT SHADOWS", 68, 92);
+
+    ctx.fillStyle = "#14161C";
+    ctx.font = "900 72px 'Inter Display', 'Inter', sans-serif";
+    ctx.fillText("$0 AI Video", 68, 174);
+    ctx.fillText("Cost.", 68, 246);
+
+    ctx.fillStyle = "#5A5E6B";
+    ctx.font = "500 20px 'IBM Plex Sans', sans-serif";
+    ctx.fillText("Real lit 3D architecture, motivated daylight,", 68, 294);
+    ctx.fillText("and cast shadows — rendered purely in code.", 68, 324);
+
+    // Subtle spec strip bottom-left
+    const pills = ["PCFSoftShadowMap", "ACESFilmicToneMapping", "Deterministic 24/30fps"];
+    pills.forEach((txt, i) => {
+      const y = 374 + i * 44;
+      ctx.fillStyle = "rgba(251,249,245,0.88)";
+      ctx.strokeStyle = "rgba(20,22,28,0.16)";
+      rr(68, y, 272, 34, 8);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#14161C";
+      ctx.font = "600 13px 'JetBrains Mono', monospace";
+      ctx.fillText("● " + txt, 84, y + 21);
+    });
+  } else {
+    ctx.fillStyle = "#E11D48";
+    ctx.font = "700 15px 'JetBrains Mono', monospace";
+    ctx.fillText("DOORLESSAI / EXPLAINER-VIDEO", 68, 128);
+
+    ctx.fillStyle = "#14161C";
+    ctx.font = "900 76px 'Inter Display', 'Inter', sans-serif";
+    ctx.fillText("Pure Code", 68, 214);
+    ctx.fillText("Cinema.", 68, 292);
+
+    ctx.fillStyle = "#5A5E6B";
+    ctx.font = "500 22px 'IBM Plex Sans', sans-serif";
+    ctx.fillText("100+ Viral YouTube Styles · Dual-Aspect QA · -14 LUFS", 68, 346);
+
+    ctx.fillStyle = "#14161C";
+    rr(68, 386, 420, 44, 10);
+    ctx.fill();
+    ctx.fillStyle = "#FBF9F5";
+    ctx.font = "700 15px 'JetBrains Mono', monospace";
+    ctx.fillText("github.com/doorlessai/explainer-video", 92, 413);
+  }
+  ctx.restore();
+}
+
+// ===== ACT 2: VOX HALFTONE EDITORIAL WORLD =====
+function drawVoxWorld(lt, dur) {
+  ctx.fillStyle = "#FBF3E0";
+  ctx.fillRect(0, 0, W, H);
+
+  // Classic Vox halftone dot pattern top-right
+  ctx.save();
+  ctx.fillStyle = "rgba(20,20,19,0.09)";
+  for (let x = 680; x < W - 40; x += 22) {
+    for (let y = 48; y < H - 90; y += 22) {
+      const dist = Math.hypot(x - 980, y - 330);
+      const r = clamp(5.5 - dist / 95, 1.2, 5.2);
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  ctx.restore();
+
+  // Vox signature yellow highlighter swipe behind headline
+  const hiP = easeOutCubic(prog(lt, 0.25, 1.05));
+  ctx.fillStyle = "#F5C518";
+  ctx.fillRect(68, 134, 595 * hiP, 76);
+
+  ctx.fillStyle = "#1A1A1A";
+  ctx.font = "700 14px 'JetBrains Mono', monospace";
+  ctx.fillText("STYLE PRESET #014  ·  VOX HALFTONE JOURNALISM", 72, 98);
+
+  ctx.font = "900 66px 'Inter Display', 'Inter', sans-serif";
+  ctx.fillText("100+ Channel Styles", 78, 194);
+
+  ctx.fillStyle = "#3F3F3C";
+  ctx.font = "500 22px 'IBM Plex Sans', sans-serif";
+  ctx.fillText("Newsprint grain, yellow highlighter callouts,", 72, 260);
+  ctx.fillText("editorial data cards, and documentary pacing.", 72, 292);
+
+  // Editorial comparison newspaper clipping cards
+  const cards = [
+    { tag: "VOX", title: "Halftone Maps & Callouts", color: "#F5C518" },
+    { tag: "FERN", title: "3D Investigative Noir", color: "#2563EB" },
+    { tag: "BRANCH", title: "Exploded Hardware 3D", color: "#10B981" },
+    { tag: "LEMMINO", title: "Minimalist Dark Cinema", color: "#E11D48" },
+  ];
+  cards.forEach((c, i) => {
+    const cp = easeOutCubic(prog(lt, 0.7 + i * 0.28, 1.35 + i * 0.28));
+    const cx = 72 + (i % 2) * 290;
+    const cy = 342 + Math.floor(i / 2) * 124;
+    ctx.save();
+    ctx.globalAlpha = cp;
+    ctx.translate(0, (1 - cp) * 18);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.strokeStyle = "#1A1A1A";
+    ctx.lineWidth = 2.5;
+    // Crisp editorial drop shadow
+    ctx.fillStyle = "#1A1A1A";
+    ctx.fillRect(cx + 6, cy + 6, 266, 98);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(cx, cy, 266, 98);
+    ctx.strokeRect(cx, cy, 266, 98);
+
+    ctx.fillStyle = c.color;
+    ctx.fillRect(cx + 14, cy + 14, 78, 24);
+    ctx.fillStyle = "#1A1A1A";
+    ctx.font = "800 12px 'JetBrains Mono', monospace";
+    ctx.fillText(c.tag, cx + 24, cy + 30);
+
+    ctx.font = "700 17px 'Inter', sans-serif";
+    ctx.fillText(c.title, cx + 14, cy + 68);
+    ctx.restore();
+  });
+
+  // Right-side animated Vox editorial pin-chart graphic
+  const rx = 740, ry = 135, rw = 460, rh = 440;
+  ctx.save();
+  ctx.fillStyle = "#1A1A1A";
+  ctx.fillRect(rx + 8, ry + 8, rw, rh);
+  ctx.fillStyle = "#FFFFFF";
+  ctx.strokeStyle = "#1A1A1A";
+  ctx.lineWidth = 3;
+  ctx.fillRect(rx, ry, rw, rh);
+  ctx.strokeRect(rx, ry, rw, rh);
+
+  ctx.fillStyle = "#1A1A1A";
+  ctx.font = "800 15px 'JetBrains Mono', monospace";
+  ctx.fillText("COST PER 60s VIDEO (USD)", rx + 26, ry + 42);
+
+  const voxBars = [
+    { lbl: "AI Video Gen APIs", val: "$18.50", pct: 0.92, col: "#1A1A1A" },
+    { lbl: "Stock + Motion Agency", val: "$450+", pct: 1.0, col: "#78716C" },
+    { lbl: "Explainer-Video Code", val: "$0.00", pct: 0.06, col: "#F5C518" },
+  ];
+  voxBars.forEach((b, i) => {
+    const bp = easeOutCubic(prog(lt, 1.0 + i * 0.45, 1.9 + i * 0.45));
+    const y = ry + 96 + i * 108;
+    ctx.fillStyle = "#1A1A1A";
+    ctx.font = "700 17px 'Inter', sans-serif";
+    ctx.fillText(b.lbl, rx + 26, y);
+    ctx.fillStyle = i === 2 ? "#D97706" : "#1A1A1A";
+    ctx.font = "800 22px 'JetBrains Mono', monospace";
+    ctx.textAlign = "right";
+    ctx.fillText(b.val, rx + rw - 26, y);
+    ctx.textAlign = "left";
+
+    ctx.fillStyle = "#EFE9DB";
+    ctx.fillRect(rx + 26, y + 16, rw - 52, 34);
+    ctx.fillStyle = b.col;
+    ctx.fillRect(rx + 26, y + 16, Math.max(16, (rw - 52) * b.pct * bp), 34);
+    ctx.strokeStyle = "#1A1A1A";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(rx + 26, y + 16, rw - 52, 34);
+  });
+  ctx.restore();
+}
+
+// ===== ACT 3: KURZGESAGT FLAT COSMOS WORLD =====
+function drawKurzgesagtWorld(lt, dur) {
+  const g = ctx.createRadialGradient(W * 0.62, H * 0.48, 40, W * 0.62, H * 0.48, 720);
+  g.addColorStop(0, "#1C2559");
+  g.addColorStop(0.55, "#0F1638");
+  g.addColorStop(1, "#070B1E");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  // Crisp 4-point flat-vector stars
+  for (let i = 0; i < 36; i++) {
+    const sx = ((i * 197.3) % (W - 60)) + 30;
+    const sy = ((i * 113.7) % (H - 120)) + 40;
+    const tw = 0.4 + 0.6 * Math.abs(Math.sin(lt * 2.2 + i));
+    const r = (i % 3 === 0 ? 5.5 : 2.8) * tw;
+    ctx.fillStyle = i % 5 === 0 ? "#FDE047" : "#BAE6FD";
+    ctx.beginPath();
+    ctx.arc(sx, sy, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Hero Kurzgesagt flat-vector ringed planet (right)
+  const px = 860, py = 350;
+  const pScale = easeOutCubic(prog(lt, 0.1, 1.1));
+  ctx.save();
+  ctx.translate(px, py);
+  ctx.scale(pScale, pScale);
+
+  // Back orbital ring
+  ctx.strokeStyle = "#38BDF8";
+  ctx.lineWidth = 18;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 248, 64, -0.22, Math.PI, Math.PI * 2);
+  ctx.stroke();
+
+  // Planet atmosphere halo (flat concentric bands)
+  ctx.fillStyle = "rgba(56,189,248,0.14)";
+  ctx.beginPath(); ctx.arc(0, 0, 178, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "rgba(251,113,133,0.18)";
+  ctx.beginPath(); ctx.arc(0, 0, 152, 0, Math.PI * 2); ctx.fill();
+
+  // Main coral-orange flat planet body clipped for crisp stripes + crescent shadow
+  ctx.save();
+  ctx.beginPath(); ctx.arc(0, 0, 130, 0, Math.PI * 2); ctx.clip();
+  ctx.fillStyle = "#FB7185";
+  ctx.fillRect(-140, -140, 280, 280);
+  // Flat cloud bands moving deterministically
+  const drift = (lt * 22) % 90;
+  ctx.fillStyle = "#FDA4AF";
+  rr(-150 + drift * 0.4, -76, 220, 26, 13); ctx.fill();
+  ctx.fillStyle = "#F59E0B";
+  rr(-110 - drift * 0.3, -18, 250, 32, 16); ctx.fill();
+  ctx.fillStyle = "#F43F5E";
+  rr(-140 + drift * 0.5, 44, 230, 28, 14); ctx.fill();
+  // Hard-edged Kurzgesagt terminator shadow
+  ctx.fillStyle = "rgba(15,22,56,0.34)";
+  ctx.beginPath(); ctx.arc(46, 26, 130, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // Front orbital ring
+  ctx.strokeStyle = "#FDE047";
+  ctx.lineWidth = 18;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 248, 64, -0.22, 0, Math.PI);
+  ctx.stroke();
+
+  // Orbiting teal moon
+  const ma = lt * 1.15;
+  const mx = Math.cos(ma) * 260;
+  const my = Math.sin(ma) * 95;
+  ctx.fillStyle = "#2DD4BF";
+  ctx.beginPath(); ctx.arc(mx, my, 24, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#0D9488";
+  ctx.beginPath(); ctx.arc(mx + 6, my + 4, 7, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // Left editorial copy
+  const tp = easeOutCubic(prog(lt, 0.2, 0.9));
+  ctx.save();
+  ctx.globalAlpha = tp;
+  ctx.fillStyle = "#2DD4BF";
+  ctx.font = "700 14px 'JetBrains Mono', monospace";
+  ctx.fillText("STYLE PRESET #042  ·  KURZGESAGT COSMOS", 72, 146);
+
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = "900 62px 'Inter Display', 'Inter', sans-serif";
+  ctx.fillText("Flat-Vector", 72, 224);
+  ctx.fillStyle = "#FDE047";
+  ctx.fillText("Storytelling.", 72, 294);
+
+  ctx.fillStyle = "#CBD5E1";
+  ctx.font = "500 20px 'IBM Plex Sans', sans-serif";
+  ctx.fillText("Vibrant geometric palettes, orbiting worlds,", 72, 352);
+  ctx.fillText("and pure function-of-t motion with zero jitter.", 72, 384);
+
+  ctx.fillStyle = "rgba(45,212,191,0.16)";
+  ctx.strokeStyle = "#2DD4BF";
+  ctx.lineWidth = 2;
+  rr(72, 434, 410, 54, 12);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#99F6E4";
+  ctx.font = "700 15px 'JetBrains Mono', monospace";
+  ctx.fillText("f(t) = deterministic · zero Math.random()", 94, 466);
+  ctx.restore();
+}
+
+// ===== ACT 4: 3BLUE1BROWN VECTOR FIELD & PARAMETRIC MATH =====
+function drawManimWorld(lt, dur) {
+  ctx.fillStyle = "#0A0F1A";
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle coordinate plane
+  ctx.strokeStyle = "rgba(56,189,248,0.12)";
+  ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 64) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+  for (let y = 0; y < H; y += 64) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+
+  // Animated 3Blue1Brown Vector Field (curl + flow)
+  const cols = 16, rows = 9;
+  for (let c = 0; c < cols; c++) {
+    for (let r = 0; r < rows; r++) {
+      const gx = 90 + c * 74;
+      const gy = 105 + r * 64;
+      const nx = (gx - W / 2) / 260;
+      const ny = (gy - H / 2) / 260;
+      const vx = Math.sin(ny * 2.2 + lt * 1.1);
+      const vy = Math.cos(nx * 2.2 - lt * 0.9);
+      const mag = Math.hypot(vx, vy);
+      const ang = Math.atan2(vy, vx);
+      const len = 18 + mag * 14;
+
+      ctx.save();
+      ctx.translate(gx, gy);
+      ctx.rotate(ang);
+      ctx.strokeStyle = mag > 1.05 ? "rgba(250,204,21,0.55)" : "rgba(56,189,248,0.42)";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-len / 2, 0); ctx.lineTo(len / 2, 0); ctx.stroke();
+      ctx.fillStyle = ctx.strokeStyle;
+      ctx.beginPath();
+      ctx.moveTo(len / 2 + 5, 0);
+      ctx.lineTo(len / 2 - 4, -4);
+      ctx.lineTo(len / 2 - 4, 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // Glowing parametric harmonic curve sweeping across center
+  const drawLen = easeOutCubic(prog(lt, 0.25, 2.1));
+  ctx.save();
+  ctx.strokeStyle = "#FACC15";
+  ctx.lineWidth = 4.5;
+  ctx.shadowColor = "rgba(250,204,21,0.65)";
+  ctx.shadowBlur = 16;
+  ctx.beginPath();
+  const maxX = 110 + (W - 220) * drawLen;
+  for (let x = 110; x <= maxX; x += 6) {
+    const u = (x - 110) / (W - 220);
+    const y = 390 + Math.sin(u * Math.PI * 4 - lt * 2.6) * 95 * Math.sin(u * Math.PI);
+    if (x === 110) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  ctx.restore();
+
+  // Top translucent editorial math header
+  ctx.save();
+  ctx.fillStyle = "rgba(10,15,26,0.82)";
+  ctx.strokeStyle = "rgba(56,189,248,0.38)";
+  ctx.lineWidth = 1.5;
+  rr(68, 52, 680, 146, 16);
+  ctx.fill(); ctx.stroke();
+
+  ctx.fillStyle = "#38BDF8";
+  ctx.font = "700 13px 'JetBrains Mono', monospace";
+  ctx.fillText("STYLE PRESET #088  ·  3BLUE1BROWN MANIM CANVAS", 94, 86);
+
+  ctx.fillStyle = "#F8FAFC";
+  ctx.font = "800 36px 'Inter Display', sans-serif";
+  ctx.fillText("Live Vector Fields & Math", 94, 132);
+
+  ctx.fillStyle = "#FACC15";
+  ctx.font = "600 18px 'JetBrains Mono', monospace";
+  ctx.fillText("ψ(x, t) = A · sin(kx − ωt)   |   Readcheck QA: PASSED", 94, 172);
+  ctx.restore();
+}
+
+function drawCaption(t, isLight) {
+  const cap = CAPTIONS.find((c) => t >= c.start - 0.04 && t <= c.end + 0.1);
+  if (!cap) return;
+  ctx.save();
+  ctx.font = "600 19px 'Inter', sans-serif";
+  const tw = ctx.measureText(cap.text).width;
+  const bw = Math.min(W - 110, tw + 52);
+  const bx = (W - bw) / 2, by = H - 62;
+  ctx.fillStyle = isLight ? "rgba(20,22,28,0.86)" : "rgba(7,11,30,0.86)";
+  ctx.strokeStyle = isLight ? "rgba(255,255,255,0.18)" : "rgba(148,163,184,0.28)";
+  rr(bx, by, bw, 40, 10);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#F8FAFC";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(cap.text, W / 2, by + 20);
+  ctx.restore();
+}
+
+function renderFrame(t) {
+  t = clamp(t, 0, DURATION);
+  let idx = SEGMENTS.findIndex((s) => t >= s.start && t < s.end);
+  if (idx === -1) idx = SEGMENTS.length - 1;
+  const seg = SEGMENTS[idx];
+  const lt = Math.max(0, t - seg.start);
+  const dur = Math.max(0.5, seg.end - seg.start);
+
+  ctx.clearRect(0, 0, W, H);
+  const fadeIn = easeOutCubic(prog(lt, 0, 0.3));
+  const fadeOut = idx < SEGMENTS.length - 1 ? 1 - easeOutCubic(prog(lt, dur - 0.22, dur)) : 1;
+
+  if (idx === 0 || idx === 4) {
+    glCanvas.style.opacity = "1";
+    update3D(lt, dur, idx === 4);
+    ctx.save();
+    ctx.globalAlpha = Math.min(fadeIn, fadeOut);
+    draw3DOverlay(lt, dur, idx === 4);
+    ctx.restore();
+    drawCaption(t, true);
+  } else {
+    glCanvas.style.opacity = "0";
+    ctx.save();
+    ctx.globalAlpha = Math.min(fadeIn, fadeOut);
+    if (idx === 1) drawVoxWorld(lt, dur);
+    else if (idx === 2) drawKurzgesagtWorld(lt, dur);
+    else drawManimWorld(lt, dur);
+    ctx.restore();
+    drawCaption(t, idx === 1);
+  }
+}
+
+window.__seek = renderFrame;
+
+fetch("./output/timeline.json")
+  .then((r) => r.json())
+  .then((tl) => {
+    SEGMENTS = tl.segments;
+    CAPTIONS = tl.captions;
+    DURATION = tl.duration;
+    window.DURATION = DURATION;
+    renderFrame(0);
+    window.READY = true;
+  });
+</script>
+</body>
+</html>
